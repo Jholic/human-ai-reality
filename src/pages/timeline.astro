@@ -1,0 +1,143 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EventList from '../components/EventList.astro';
+import { loadKnowledge } from '../lib/knowledge/validate';
+import { EVENT_TYPE } from '../lib/labels';
+import { withBase } from '../lib/paths';
+
+const kb = loadKnowledge();
+const events = [...kb.events].sort((a, b) => (b.occurred_at + b.event_id).localeCompare(a.occurred_at + a.event_id));
+const types = [...new Set(events.map((e) => e.event_type))];
+const byDate = new Map<string, typeof events>();
+for (const e of events) byDate.set(e.occurred_at, [...(byDate.get(e.occurred_at) ?? []), e]);
+---
+
+<BaseLayout title="Timeline · 타임라인" description="실제로 공개된 사고·결정·행동·결과·정정 사건만 기록하는 연대기." path="timeline/" current="timeline/">
+  <section class="section-tight">
+    <div class="container">
+      <header class="readable">
+        <span class="eyebrow">Timeline</span>
+        <h1>타임라인</h1>
+        <p class="lede">
+          실제로 기록되고 공개된 사건만 있습니다. 기록되지 않은 사건을 보간하거나 추측하지 않습니다. 지금은 {events.length}개의 사건이 있으며, 결과(outcome)
+          기록은 아직 없습니다.
+        </p>
+        <p class="small muted">
+          기계용: <a href={withBase('knowledge/events.jsonl')}>events.jsonl</a> · <a href={withBase('knowledge/decisions.jsonl')}>decisions.jsonl</a> ·
+          <a href={withBase('knowledge/actions.jsonl')}>actions.jsonl</a> · <a href={withBase('knowledge/outcomes.jsonl')}>outcomes.jsonl</a> (0건) ·{' '}
+          <a href={withBase('rss.xml')}>RSS</a>
+        </p>
+      </header>
+
+      <div class="filter" role="group" aria-label="사건 종류 필터 · Event type filter" data-tl-filter>
+        <button type="button" class="btn btn-sm" aria-pressed="true" data-type="">
+          전체 {events.length}
+        </button>
+        {types.map((t) => (
+          <button type="button" class="btn btn-sm" aria-pressed="false" data-type={t}>
+            {EVENT_TYPE[t]?.ko} {events.filter((e) => e.event_type === t).length}
+          </button>
+        ))}
+      </div>
+
+      {[...byDate.entries()].map(([date, evs]) => (
+        <section class="day" aria-labelledby={`d-${date}`}>
+          <h2 id={`d-${date}`} class="day-h">
+            <time datetime={date}>{date}</time> <span class="muted small">{evs.length}건</span>
+          </h2>
+          <EventList events={evs} anchors />
+        </section>
+      ))}
+
+      <section class="records">
+        <h2>결정·실행 기록 · Decisions &amp; actions</h2>
+        {kb.decisions.map((d) => (
+          <article class="panel panel-pad rec" id={d.decision_id.toLowerCase()}>
+            <p class="small muted num">
+              {d.decision_id} · {d.decided_at} · 결정 주체: {d.decided_by}
+            </p>
+            <h3>{d.question.ko}</h3>
+            <p>
+              <b>선택:</b> <span lang="en">{d.chosen}</span>
+            </p>
+            <details class="disclosure">
+              <summary>제시된 대안 {d.alternatives.length}개</summary>
+              <ul class="disclosure-body" lang="en">
+                {d.alternatives.map((a) => (
+                  <li>{a}</li>
+                ))}
+              </ul>
+            </details>
+            <p class="small muted">
+              선택 이유: {d.rationale ?? '기록되지 않음 (null)'} · 사전 성공 기준: {d.success_criteria ?? '없음 (null)'} · 실패 기준:{' '}
+              {d.failure_criteria ?? '없음 (null)'}
+            </p>
+          </article>
+        ))}
+        {kb.actions.map((a) => (
+          <article class="panel panel-pad rec" id={a.action_id.toLowerCase()}>
+            <p class="small muted num">
+              {a.action_id} · {a.performed ? `수행 ${a.performed_at}` : '미수행'} · 결정 {a.decision_id ?? '—'}
+            </p>
+            <h3>{a.description.ko}</h3>
+            <p class="small muted">
+              비용: {a.cost ? `${a.cost.amount} ${a.cost.currency}` : '확인되지 않음 (null)'} · 소요 시간: {a.time_spent_hours ?? '측정하지 않음 (null)'}
+              {a.evidence_hrefs.map((h) => (
+                <>
+                  {' · '}
+                  <a href={h}>증빙</a>
+                </>
+              ))}
+            </p>
+          </article>
+        ))}
+        <p class="muted">결과(Outcome) 기록: 없음. 관측 기간이 끝난 결과가 생기면 outcomes.jsonl과 이 페이지에 추가됩니다.</p>
+      </section>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-tl-filter]');
+  if (bar) {
+    const btns = [...bar.querySelectorAll<HTMLButtonElement>('button')];
+    bar.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
+      if (!b) return;
+      const t = b.dataset['type'] ?? '';
+      btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      document.querySelectorAll<HTMLElement>('.ev').forEach((li) => (li.hidden = !!t && !li.classList.contains(`ev-${t}`)));
+      document.querySelectorAll<HTMLElement>('.day').forEach((d) => (d.hidden = !d.querySelector('.ev:not([hidden])')));
+    });
+  }
+</script>
+
+<style>
+  .filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 2rem 0 1rem;
+  }
+  .filter [aria-pressed='true'] {
+    border-color: var(--human);
+    background: color-mix(in srgb, var(--human) 10%, var(--panel));
+  }
+  .day {
+    margin-top: 2rem;
+  }
+  .day-h {
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+  }
+  .records {
+    margin-top: 3rem;
+  }
+  .rec {
+    margin-bottom: 1rem;
+  }
+  .rec ul {
+    margin: 0;
+    padding-left: 2rem;
+  }
+</style>

@@ -1,0 +1,21 @@
+---
+/** LaTeX rendered to MathML at build time (no client JS, no web fonts). The TeX source stays in the annotation. */
+import katex from 'katex';
+interface Props {
+  tex: string;
+  display?: boolean;
+  label?: string;
+}
+const { tex, display = true, label } = Astro.props;
+const html = katex.renderToString(tex, { output: 'mathml', displayMode: display, throwOnError: true, strict: 'error' });
+---
+
+{display ? (
+  <div class="math-block" role="math" aria-label={label ?? tex}>
+    <Fragment set:html={html} />
+  </div>
+) : (
+  <span class="math-inline">
+    <Fragment set:html={html} />
+  </span>
+)}

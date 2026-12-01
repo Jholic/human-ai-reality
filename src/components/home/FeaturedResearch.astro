@@ -1,0 +1,295 @@
+---
+/**
+ * Featured Research 01: a short "living" graph built from the real default synthetic data (seed 42).
+ * Points move between the older and the improved virtual machine; numbers are computed, not drawn.
+ */
+import { defaultArtifacts } from '../../lib/simulation/artifacts';
+import { linear, niceTicks, paddedExtent, formatTick } from '../../lib/charts/scales';
+import { fmt, sig } from '../../lib/format';
+import { withBase } from '../../lib/paths';
+
+const d = defaultArtifacts();
+const L = d.learning;
+const W = 560;
+const H = 360;
+const M = { l: 48, r: 16, t: 16, b: 40 };
+const allX = [...L.data.old.x, ...L.data.new.x];
+const allY = [...L.data.old.y, ...L.data.new.y];
+const xd = paddedExtent(allX, 0.06);
+const yd = paddedExtent(allY, 0.06);
+const x = linear(xd, [M.l, W - M.r]);
+const y = linear(yd, [H - M.b, M.t]);
+const pts = Array.from(L.data.z, (_, i) => ({
+  x0: x(L.data.old.x[i] as number),
+  y0: y(L.data.old.y[i] as number),
+  x1: x(L.data.new.x[i] as number),
+  y1: y(L.data.new.y[i] as number),
+}));
+const line = (fit: typeof L.old.fit) => {
+  const a = fit.intercept as number;
+  const b = fit.slope as number;
+  return { x1: x(xd[0]), y1: y(a + b * xd[0]), x2: x(xd[1]), y2: y(a + b * xd[1]) };
+};
+const lo = line(L.old.fit);
+const ln = line(L.new.fit);
+const xt = niceTicks(xd[0], xd[1], 6);
+const yt = niceTicks(yd[0], yd[1], 5);
+---
+
+<section class="section featured" aria-labelledby="featured-title">
+  <div class="container featured-grid">
+    <div class="copy" data-reveal>
+      <span class="eyebrow">Featured research · 01</span>
+      <h2 id="featured-title">기계가 더 좋아질수록, 그 기계로부터 새로운 지식을 얻기가 어려워질 수 있다.</h2>
+      <p class="en muted" lang="en">
+        Better machines can make it harder to learn how they work.
+      </p>
+      <p>
+        같은 잡음, 같은 표본 수(<span class="num">n = {L.params.n}</span>). 입력의 산포만 <span class="num">{L.params.sOld}</span>에서{' '}
+        <span class="num">{L.params.sNew}</span>로 줄였을 때, 기울기에 대한 정보량은 <strong class="num">{sig(L.comparison.informationRatio, 3)}배</strong>,
+        oracle 표준오차는 <strong class="num">{sig(L.comparison.seRatio, 3)}배</strong>가 됩니다.
+      </p>
+      <p class="badges">
+        <span class="badge badge-demo">Interactive demo</span>
+        <span class="badge badge-synthetic">Synthetic data</span>
+        <span class="badge badge-warn">Not peer reviewed</span>
+      </p>
+      <a class="btn btn-primary" href={withBase('research/01-learning-paradox/')}>
+        실험실로 들어가기 <span aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <figure class="viz panel" data-reveal data-morph>
+      <div class="viz-head">
+        <div class="toggle" role="group" aria-label="표시할 가상 장비 · Machine shown">
+          <button type="button" class="btn btn-sm" data-state="old" aria-pressed="true">
+            <span class="key k-old" aria-hidden="true"></span>구세대 (s = {L.params.sOld})
+          </button>
+          <button type="button" class="btn btn-sm" data-state="new" aria-pressed="false">
+            <span class="key k-new" aria-hidden="true"></span>개선 (s = {L.params.sNew})
+          </button>
+        </div>
+        <button type="button" class="btn btn-sm btn-ghost play deco" data-play aria-pressed="false">
+          자동 재생
+        </button>
+      </div>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="fr-title fr-desc" class="state-old">
+        <title id="fr-title">구세대와 개선된 가상 장비의 합성 관측 산점도</title>
+        <desc id="fr-desc">
+          같은 축 범위에서 n = {L.params.n}개의 합성 표본. 구세대 기울기 추정 {fmt(L.old.fit.slope, 3)} (oracle SE {fmt(L.old.oracle.se, 3)}), 개선 장비 기울기
+          추정 {fmt(L.new.fit.slope, 3)} (oracle SE {fmt(L.new.oracle.se, 3)}). 참 기울기 {L.params.beta}.
+        </desc>
+        {yt.map((t) => (
+          <line x1={M.l} x2={W - M.r} y1={y(t)} y2={y(t)} class="grid" />
+        ))}
+        {xt.map((t) => (
+          <line y1={M.t} y2={H - M.b} x1={x(t)} x2={x(t)} class="grid" />
+        ))}
+        {yt.map((t) => (
+          <text x={M.l - 8} y={y(t) + 4} text-anchor="end" class="tick">
+            {formatTick(t)}
+          </text>
+        ))}
+        {xt.map((t) => (
+          <text x={x(t)} y={H - M.b + 18} text-anchor="middle" class="tick">
+            {formatTick(t)}
+          </text>
+        ))}
+        <text x={W - M.r} y={H - 6} text-anchor="end" class="axis-label">
+          input x (dimensionless)
+        </text>
+        <text x={M.l} y={M.t - 4} class="axis-label">
+          y
+        </text>
+        <line {...lo} class="fit fit-old" />
+        <line {...ln} class="fit fit-new" />
+        <g class="pts">
+          {pts.map((p) => (
+            <circle r="3.6" class="pt" style={`--x0:${p.x0.toFixed(1)}px;--y0:${p.y0.toFixed(1)}px;--x1:${p.x1.toFixed(1)}px;--y1:${p.y1.toFixed(1)}px`} />
+          ))}
+        </g>
+      </svg>
+      <figcaption>
+        <span class="cap cap-old">
+          구세대 가상 장비: β̂ = <span class="num">{fmt(L.old.fit.slope, 3)}</span>, oracle SE = <span class="num">{fmt(L.old.oracle.se, 3)}</span>
+        </span>
+        <span class="cap cap-new">
+          개선된 가상 장비: β̂ = <span class="num">{fmt(L.new.fit.slope, 3)}</span>, oracle SE = <span class="num">{fmt(L.new.oracle.se, 3)}</span>
+        </span>
+        <span class="muted small">
+          합성 데이터 · seed {L.params.seed} · 참 기울기 {L.params.beta} · 잡음 σ = {L.params.sigma} · 무차원 단위. 회귀선은 원인을 증명하지 않습니다.
+        </span>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<script>
+  const fig = document.querySelector<HTMLElement>('[data-morph]');
+  if (fig) {
+    const svg = fig.querySelector('svg')!;
+    const buttons = [...fig.querySelectorAll<HTMLButtonElement>('[data-state]')];
+    const play = fig.querySelector<HTMLButtonElement>('[data-play]')!;
+    const root = document.documentElement;
+    let timer = 0;
+    let visible = false;
+    const set = (s: string) => {
+      svg.classList.toggle('state-new', s === 'new');
+      svg.classList.toggle('state-old', s !== 'new');
+      fig.dataset['state'] = s;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset['state'] === s)));
+    };
+    const canAnimate = () => root.dataset['motion'] !== 'off' && root.dataset['reading'] !== 'on';
+    const stop = () => {
+      clearInterval(timer);
+      timer = 0;
+      play.setAttribute('aria-pressed', 'false');
+      play.textContent = '자동 재생';
+    };
+    const start = () => {
+      if (timer || !canAnimate()) return;
+      timer = window.setInterval(() => visible && set(fig.dataset['state'] === 'new' ? 'old' : 'new'), 3200);
+      play.setAttribute('aria-pressed', 'true');
+      play.textContent = '일시 정지';
+    };
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => {
+        stop();
+        set(b.dataset['state'] as string);
+      }),
+    );
+    play.addEventListener('click', () => (timer ? stop() : start()));
+    new IntersectionObserver((e) => {
+      visible = e[0]?.isIntersecting ?? false;
+    }).observe(fig);
+    window.addEventListener('har:settings', () => (canAnimate() ? null : stop()));
+    set('old');
+    start();
+  }
+</script>
+
+<style>
+  .featured {
+    border-top: 1px solid var(--line-soft);
+  }
+  .featured-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(24px, 4vw, 64px);
+    align-items: center;
+  }
+  h2 {
+    font-size: clamp(1.45rem, 1.1rem + 1.5vw, 2.2rem);
+  }
+  .badges {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .viz {
+    margin: 0;
+    padding: 16px;
+    background: var(--chart-surface);
+  }
+  .viz-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .toggle {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .toggle [aria-pressed='true'] {
+    border-color: var(--text-2);
+    background: var(--panel-2);
+  }
+  .key {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .k-old {
+    background: var(--s1);
+  }
+  .k-new {
+    background: var(--s2);
+    border-radius: 2px;
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .grid {
+    stroke: var(--grid);
+    stroke-width: 1;
+  }
+  .tick {
+    font-size: 12px;
+    fill: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .axis-label {
+    font-size: 12px;
+    fill: var(--text-3);
+  }
+  .pt {
+    fill: var(--s1);
+    stroke: var(--chart-surface);
+    stroke-width: 1.5;
+    transform: translate(var(--x0), var(--y0));
+    transition:
+      transform 900ms var(--ease),
+      fill 600ms;
+  }
+  .state-new .pt {
+    transform: translate(var(--x1), var(--y1));
+    fill: var(--s2);
+  }
+  .fit {
+    stroke-width: 2;
+    stroke-linecap: round;
+    transition: opacity 500ms;
+  }
+  .fit-old {
+    stroke: var(--s1);
+  }
+  .fit-new {
+    stroke: var(--s2);
+    stroke-dasharray: 8 5;
+    opacity: 0;
+  }
+  .state-new .fit-old {
+    opacity: 0.18;
+  }
+  .state-new .fit-new {
+    opacity: 1;
+  }
+  figcaption {
+    display: grid;
+    gap: 0.3rem;
+    margin-top: 0.6rem;
+    font-size: 0.92rem;
+  }
+  .cap {
+    color: var(--text-2);
+    padding-left: 0.6rem;
+    border-left: 3px solid transparent;
+  }
+  :global(.js) [data-state='old'] .cap-old,
+  :global(.js) [data-state='new'] .cap-new {
+    color: var(--text);
+    font-weight: 600;
+    border-left-color: var(--human);
+  }
+  @media (max-width: 900px) {
+    .featured-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

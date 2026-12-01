@@ -1,0 +1,16 @@
+---
+import '../../styles/lab.css';
+interface Props {
+  n: string;
+  en: string;
+  tone?: 'default' | 'dark';
+}
+const { n, en, tone = 'default' } = Astro.props;
+---
+
+<section class:list={['scene', `scene-${tone}`]} data-scene={n} aria-label={`Scene ${n} — ${en}`}>
+  <p class="scene-kicker">
+    <span class="num">Scene {n}</span> <span lang="en">{en}</span>
+  </p>
+  <slot />
+</section>

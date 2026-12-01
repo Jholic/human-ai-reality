@@ -1,0 +1,22 @@
+---
+import { SITE } from '../../config/site';
+import { withBase } from '../../lib/paths';
+---
+
+<p class="resource-links">
+  <a class="btn btn-sm" href={SITE.repository.sourceUrl('src/content/topics/01-learning-paradox.mdx')}>
+    View source
+  </a>
+  <a class="btn btn-sm" href={withBase('knowledge/topics/01-learning-paradox.md')}>
+    Read as Markdown
+  </a>
+  <a class="btn btn-sm" href={withBase('knowledge/experiments/01/default-data.csv')} download>
+    Download synthetic CSV
+  </a>
+  <a class="btn btn-sm" href={withBase('knowledge/experiments/01/')}>
+    Reproduce this experiment
+  </a>
+  <a class="btn btn-sm" href={withBase('research/02-knowledge-lifetime/')}>
+    연구 02로 (편집적 관련성)
+  </a>
+</p>

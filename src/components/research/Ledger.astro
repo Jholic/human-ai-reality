@@ -1,0 +1,256 @@
+---
+/** Claims, evidence, sources, limitations, citation, downloads and version for any topic. */
+import type { TopicRecord } from '../../lib/knowledge/schemas';
+import { loadKnowledge } from '../../lib/knowledge/validate';
+import ClaimBlock from './ClaimBlock.astro';
+import { EVIDENCE_TYPE } from '../../lib/labels';
+import { withBase, resolveHref, topicMarkdown, topicJson } from '../../lib/paths';
+import { citationText, bibtex } from '../../lib/knowledge/export';
+import { SITE } from '../../config/site';
+import EventList from '../EventList.astro';
+
+interface Props {
+  topic: TopicRecord;
+}
+const { topic: t } = Astro.props;
+const kb = loadKnowledge();
+const claims = kb.claims.filter((c) => c.topic_id === t.id);
+const evidence = kb.evidence.filter((e) => e.topic_id === t.id);
+const sourceIds = new Set([...claims.flatMap((c) => c.source_ids), ...evidence.flatMap((e) => e.source_ids)]);
+const sources = kb.sources.filter((s) => sourceIds.has(s.id));
+const events = kb.events.filter((e) => e.topic_id === t.id);
+const cite = citationText(t, kb);
+const bib = bibtex(t, kb);
+---
+
+<section class="ledger" aria-labelledby="claims">
+  <h2 id="claims">주장 · Claims</h2>
+  <p class="muted">
+    모든 주장에는 안정적인 ID, 종류(kind), 인식론적 상태(epistemic status)가 있습니다. 링크로 직접 인용할 수 있습니다. 기계용 전체 목록:
+    <a href={withBase('knowledge/claims.jsonl')}>claims.jsonl</a>
+  </p>
+  {claims.map((c) => (
+    <ClaimBlock claim={c} />
+  ))}
+
+  <h2 id="evidence">근거 · Evidence</h2>
+  {evidence.length === 0 && <p class="muted">아직 근거가 없습니다. 계획 주제에는 데이터나 결과를 미리 넣지 않습니다.</p>}
+  {evidence.map((e) => (
+    <article class="evi panel panel-pad" id={e.id.toLowerCase()}>
+      <p class="evi-head">
+        <b class="num">{e.id}</b>
+        <span class="badge">{e.type}</span>
+        <span class="badge">origin: {e.data_origin}</span>
+        <span class="badge">review: {e.review_status}</span>
+      </p>
+      <h3>{e.title}</h3>
+      <p class="small muted">{EVIDENCE_TYPE[e.type]?.definition.ko}</p>
+      <p lang="en">{e.description}</p>
+      <dl class="small">
+        <dt>Method</dt>
+        <dd lang="en">{e.method}</dd>
+        <dt>Reproduce</dt>
+        <dd>
+          <code>{e.reproduction}</code>
+        </dd>
+        {e.synthetic && (
+          <>
+            <dt>Synthetic spec</dt>
+            <dd lang="en">
+              {e.synthetic.generator} v{e.synthetic.generator_version} · {e.synthetic.prng} · seed rule: {e.synthetic.seed_rule} · code:{' '}
+              <a href={SITE.repository.sourceUrl(e.synthetic.code_path)}>{e.synthetic.code_path}</a>
+            </dd>
+          </>
+        )}
+        {e.artifact_links.length > 0 && (
+          <>
+            <dt>Artifacts</dt>
+            <dd>
+              <ul>
+                {e.artifact_links.map((a) => (
+                  <li>
+                    <a href={resolveHref(a.href)}>{a.href.split('/').pop()}</a>{' '}
+                    <span class="muted">
+                      ({a.media_type}) — {a.description}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </>
+        )}
+        <dt>Limitations</dt>
+        <dd lang="en">{e.limitations.join('; ')}</dd>
+      </dl>
+    </article>
+  ))}
+
+  <h2 id="sources">출처 · Sources</h2>
+  {sources.length === 0 && <p class="muted">이 주제에 인용한 외부 출처가 없습니다.</p>}
+  {sources.length > 0 && (
+    <ol class="sources">
+      {sources.map((s) => (
+        <li id={s.id.toLowerCase()}>
+          <span class="num small muted">[{s.id}]</span> {s.authors.length > 0 && <>{s.authors.join(', ')} </>}
+          {s.year && <>({s.year}). </>}
+          <a href={s.url}>{s.title}</a>. {s.venue}
+          {s.doi && <>. DOI {s.doi}</>}
+          <br />
+          <span class="small muted">
+            접근 수준 access: <b>{s.access}</b> · {s.verification} · 사용 목적: {s.used_for}
+          </span>
+        </li>
+      ))}
+    </ol>
+  )}
+
+  <h2 id="limitations">한계와 다음 기록 · Limitations &amp; next</h2>
+  <ul class="lims">
+    {t.limitations.map((l) => (
+      <li>
+        {l.ko}
+        <br />
+        <span class="muted small" lang="en">
+          {l.en}
+        </span>
+      </li>
+    ))}
+  </ul>
+  {t.record_plan.length > 0 && (
+    <>
+      <h3>기록 계획 · Recording plan</h3>
+      <ul class="lims">
+        {t.record_plan.map((r) => (
+          <li>
+            {r.ko}
+            <br />
+            <span class="muted small" lang="en">
+              {r.en}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+
+  <h2 id="cite">인용과 다운로드 · Cite &amp; download</h2>
+  <div class="cite-grid">
+    <div>
+      <p class="small muted">인용 문구 · Citation</p>
+      <pre tabindex="0" id={`cite-${t.slug}`}>{cite}</pre>
+      <button type="button" class="btn btn-sm" data-copy={`#cite-${t.slug}`}>
+        인용 문구 복사
+      </button>
+      <p class="small muted" style="margin-top:1rem">
+        BibTeX
+      </p>
+      <pre tabindex="0" id={`bib-${t.slug}`}>{bib}</pre>
+      <button type="button" class="btn btn-sm" data-copy={`#bib-${t.slug}`}>
+        BibTeX 복사
+      </button>
+      <p class="small muted" style="margin-top:0.8rem">
+        DOI 없음: 개인 연구에 임의의 DOI를 부여하지 않습니다. 버전과 URL로 인용해 주세요.
+      </p>
+    </div>
+    <div>
+      <ul class="dl">
+        <li>
+          <a class="btn btn-sm" href={withBase(topicMarkdown(t.slug))}>
+            Read as Markdown
+          </a>
+        </li>
+        <li>
+          <a class="btn btn-sm" href={withBase(topicJson(t.slug))}>
+            Download JSON
+          </a>
+        </li>
+        <li>
+          <a class="btn btn-sm" href={SITE.repository.sourceUrl(`src/content/topics/${kb.bodies[t.id]?.file ?? ''}`)}>
+            View source
+          </a>
+        </li>
+        {t.links.map((l) => (
+          <li>
+            <a class="btn btn-sm" href={resolveHref(l.href)}>
+              {l.label.ko}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="small muted">
+        라이선스: {t.license_id === 'CC-BY-4.0' ? <a href={SITE.licenses.content.url}>CC BY 4.0</a> : '미결정'} (외부 자료 제외) · 버전{' '}
+        <span class="num">{t.content_version}</span> · 수정 {t.updated_at}
+      </p>
+      <p class="small muted">
+        오류를 발견하면 <a href={SITE.repository.issuesUrl}>GitHub Issues</a>로 알려 주세요. 정정은 삭제가 아니라 정정 기록으로 남깁니다.
+      </p>
+    </div>
+  </div>
+
+  <h2 id="history">기록 · History</h2>
+  <EventList events={events} />
+</section>
+
+<style>
+  .ledger {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+  .ledger h2 {
+    margin-top: 2.6rem;
+    scroll-margin-top: calc(var(--header-h) + 16px);
+  }
+  .evi {
+    margin-bottom: 1rem;
+    scroll-margin-top: calc(var(--header-h) + 16px);
+  }
+  .evi-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+  }
+  .evi dl dt {
+    font-weight: 700;
+    color: var(--text-2);
+    margin-top: 0.5rem;
+  }
+  .evi dl dd {
+    margin: 0.15rem 0 0;
+  }
+  .evi dd ul {
+    margin: 0;
+    padding-left: 1.1rem;
+  }
+  .sources li {
+    margin-bottom: 0.8rem;
+    scroll-margin-top: calc(var(--header-h) + 16px);
+  }
+  .lims li {
+    margin-bottom: 0.6rem;
+  }
+  .cite-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+  .cite-grid pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 0.82rem;
+  }
+  .dl {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  @media (max-width: 800px) {
+    .cite-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

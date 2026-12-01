@@ -1,0 +1,140 @@
+---
+const steps = [
+  { n: '01', en: 'Question', ko: '질문', who: 'Human', color: 'var(--human)', text: '익숙한 문제를 다시 정의하고, 무엇을 알고 싶은지 날짜와 함께 남긴다.' },
+  { n: '02', en: 'Explore', ko: '탐색', who: 'AI', color: 'var(--ai)', text: 'AI가 조사·대안·반론·구현을 돕는다. AI의 발언은 자동으로 사실이 되지 않는다.' },
+  { n: '03', en: 'Decide', ko: '결정', who: 'Human', color: 'var(--human)', text: '실행 전에 성공·실패 기준과 선택 이유를 기록해 사후 해석과 구분한다.' },
+  { n: '04', en: 'Act', ko: '실행', who: 'Human', color: 'var(--human)', text: '실제로 행동한다. 비용과 시간은 확인된 값만, 모르면 비워 둔다.' },
+  {
+    n: '05',
+    en: 'Observe',
+    ko: '관측',
+    who: 'Reality',
+    color: 'var(--reality)',
+    text: '결과와 반례가 가설을 수정하는 최종 근거다. 실패도 같은 형식으로 남긴다.',
+  },
+  {
+    n: '06',
+    en: 'Share',
+    ko: '공유·정정',
+    who: 'Knowledge',
+    color: 'var(--knowledge)',
+    text: '출처·조건·한계·버전을 갖춰 공개하고, 오류는 지우지 않고 정정 기록으로 잇는다.',
+  },
+];
+---
+
+<section class="section manifesto" aria-labelledby="manifesto-title">
+  <div class="container">
+    <div class="head readable" data-reveal>
+      <span class="eyebrow">Manifesto</span>
+      <h2 id="manifesto-title">
+        생각만으로 끝내지 않는다.
+        <br />
+        실행하고, 관측하고, 공유한다.
+      </h2>
+      <p class="lede">
+        AI가 탐색과 구현의 비용을 급격히 낮춘 시대에, 사람은 무엇을 생각하고 선택하며 실제로 무엇을 실행하고 그 결과 무엇을 배우는가. 이 아카이브는 그 과정을 한
+        사람의 연구·사업·투자·분석·삶에 걸쳐 기록한다.
+      </p>
+    </div>
+    <ol class="steps">
+      {steps.map((s, i) => (
+        <li class="step" data-reveal style={`transition-delay:${i * 70}ms`}>
+          <span class="num" style={`color:${s.color}`}>
+            {s.n}
+          </span>
+          <h3>
+            <span lang="en">{s.en}</span> <span class="ko">{s.ko}</span>
+          </h3>
+          <p class="who" lang="en">
+            <span class="dot" style={`background:${s.color}`} aria-hidden="true" />
+            {s.who}
+          </p>
+          <p>{s.text}</p>
+        </li>
+      ))}
+    </ol>
+    <p class="note readable" data-reveal>
+      <strong>설계 가설 — 입증된 법칙이 아님.</strong> 결과물만이 아니라 사람과 AI의 의견 충돌, 선택 이유, 실제 실행, 부정적 결과가 연결된 기록에 정보 가치가
+      있을 수 있다. 이 아카이브 자체가 그 가설을 검증하는 장기 실험이다.
+    </p>
+  </div>
+</section>
+
+<style>
+  .manifesto {
+    border-top: 1px solid var(--line-soft);
+  }
+  .steps {
+    list-style: none;
+    margin: 2.5rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--line-soft);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .step {
+    background: var(--bg);
+    padding: clamp(20px, 2.4vw, 32px);
+    min-height: 220px;
+  }
+  .num {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  h3 {
+    margin: 0.6rem 0 0.2rem;
+    font-size: 1.35rem;
+  }
+  .ko {
+    color: var(--text-2);
+    font-weight: 500;
+    font-size: 1rem;
+  }
+  .who {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-bottom: 0.8rem;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .step p:last-child {
+    color: var(--text-2);
+    margin: 0;
+  }
+  .note {
+    margin-top: 2rem;
+    color: var(--text-2);
+    font-size: 0.95rem;
+    border-left: 2px solid var(--line);
+    padding-left: 1rem;
+  }
+  @media (max-width: 900px) {
+    .steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 560px) {
+    .steps {
+      grid-template-columns: 1fr;
+    }
+    .step {
+      min-height: auto;
+    }
+  }
+</style>

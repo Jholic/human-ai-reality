@@ -1,0 +1,422 @@
+{
+  "generated_from": "dist/",
+  "note": "deterministic presence check; no AI model was run",
+  "result": [
+    {
+      "surface": "A · static HTML text",
+      "files": [
+        "research/01-learning-paradox/index.html",
+        "research/index.html",
+        "method/index.html"
+      ],
+      "file_count": 3,
+      "bytes": 61442,
+      "characters": 43084,
+      "questions_fully_answerable": 8,
+      "facts_present": "19/19",
+      "per_question": [
+        {
+          "id": "01",
+          "answerable": true,
+          "facts": [
+            {
+              "fact": "lower spread reduces information",
+              "present": true
+            },
+            {
+              "fact": "independent linear model scope",
+              "present": true
+            },
+            {
+              "fact": "claim id",
+              "present": true
+            }
+          ]
+        },
+        {
+          "id": "02",
+          "answerable": true,
+          "facts": [
+            {
+              "fact": "synthetic only",
+              "present": true
+            },
+            {
+              "fact": "not a production machine",
+              "present": true
+            }
+          ]
+        },
+        {
+          "id": "03",
+          "answerable": true,
+          "facts": [
+            {
+              "fact": "0.04 / 1/25",
+              "present": true
+            },
+            {
+              "fact": "25x samples",
+              "present": true
+            },
+            {
+              "fact": "approximation caveat",
+              "present": true
+            }
+          ]
+        },
+        {
+          "id": "04",
+          "answerable": true,
+          "facts": [
+            {
+              "fact": "delta != 0 / invariance",
+              "present": true
+            },
+            {
+              "fact": "pooling bias",
+              "present": true
+            }
+          ]
+        },
+        {
+          "id": "05",
+          "answerable": true,
+          "facts": [
+            {
+              "fact": "evidence id",
+              "present": true
+            },
+            {
+              "fact": "seed 42",
+              "present": true
+            },
+            {
+              "fact": "reproduce command",
+              "present": true
+            },
+            {
+              "fact": "data link",
+              "present": true
+            }
+          ]
+        },
+        {
+          "id": "06",
+          "answerable": true,
+          "facts": [
+            {
+              "fact": "existing theory",
+              "present": true
+            },
+            {
+              "fact": "open question on knowledge retention",
+              "present": true
+            }
+          ]
+        },
+        {
+          "id": "07",
+          "answerable": true,
+          "facts": [
+            {
+              "fact": "planned status",
+              "present": true
+            },
+            {
+              "fact": "no results",
+              "present": true
+            }
+          ]
+        },
+        {
+          "id": "08",
+          "answerable": true,
+          "facts": [
+            {
+              "fact": "not guaranteed",
+              "present": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "surface": "B · Markdown",
+      "files": [
+        "llms.txt",
+        "knowledge/topics/01-learning-paradox.md"
+      ],
+      "file_count": 2,
+      "bytes": 21911,
+      "characters": 21772,
+      "questions_fully_answerable": 8,
+      "facts_present": "19/19",
+      "per_question": [
+        {
+          "id": "01",
+          "answerable": true,
+          "facts": [
+            {
+              "fact": "lower spread reduces information",
+              "present": true
+            },
+            {
+              "fact": "independent linear model scope",
+              "present": true
+            },
+            {
+              "fact": "claim id",
+              "present": true
+            }
+          ]
+        },
+        {
+          "id": "02",
+          "answerable": true,
+          "facts": [
+            {
+              "fact": "synthetic only",
+              "present": true
+            },
+            {
+              "fact": "not a production machine",
+              "present": true
+            }
+          ]
+        },
+        {
+          "id": "03",
+          "answerable": true,
+          "facts": [
+            {
+              "fact": "0.04 / 1/25",
+              "present": true
+            },
+            {
+              "fact": "25x samples",
+              "present": true
+            },
+            {
+              "fact": "approximation caveat",
+              "present": true
+            }
+          ]
+        },
+        {
+          "id": "04",
+          "answerable": true,
+          "facts": [
+            {
+              "fact": "delta != 0 / invariance",
+              "present": true
+            },
+            {
+              "fact": "pooling bias",
+              "present": true
+            }
+          ]
+        },
+        {
+          "id": "05",
+          "answerable": true,
+          "facts": [
+            {
+              "fact": "evidence id",
+              "present": true
+            },
+            {
+              "fact": "seed 42",
+              "present": true
+            },
+            {
+              "fact": "reproduce command",
+              "present": true
+            },
+            {
+              "fact": "data link",
+              "present": true
+            }
+          ]
+        },
+        {
+          "id": "06",
+          "answerable": true,
+          "facts": [
+            {
+              "fact": "existing theory",
+              "present": true
+            },
+            {
+              "fact": "open question on knowledge retention",
+              "present": true
+            }
+          ]
+        },
+        {
+          "id": "07",
+          "answerable": true,
+          "facts": [
+            {
+              "fact": "planned status",
+              "present": true
+            },
+            {
+              "fact": "no results",
+              "present": true
+            }
+          ]
+        },
+        {
+          "id": "08",
+          "answerable": true,
+          "facts": [
+            {
+              "fact": "not guaranteed",
+              "present": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "surface": "C · index + JSON + claims",
+      "files": [
+        "knowledge/index.json",
+        "knowledge/topics/01-learning-paradox.json",
+        "knowledge/claims.jsonl"
+      ],
+      "file_count": 3,
+      "bytes": 72228,
+      "characters": 67909,
+      "questions_fully_answerable": 8,
+      "facts_present": "19/19",
+      "per_question": [
+        {
+          "id": "01",
+          "answerable": true,
+          "facts": [
+            {
+              "fact": "lower spread reduces information",
+              "present": true
+            },
+            {
+              "fact": "independent linear model scope",
+              "present": true
+            },
+            {
+              "fact": "claim id",
+              "present": true
+            }
+          ]
+        },
+        {
+          "id": "02",
+          "answerable": true,
+          "facts": [
+            {
+              "fact": "synthetic only",
+              "present": true
+            },
+            {
+              "fact": "not a production machine",
+              "present": true
+            }
+          ]
+        },
+        {
+          "id": "03",
+          "answerable": true,
+          "facts": [
+            {
+              "fact": "0.04 / 1/25",
+              "present": true
+            },
+            {
+              "fact": "25x samples",
+              "present": true
+            },
+            {
+              "fact": "approximation caveat",
+              "present": true
+            }
+          ]
+        },
+        {
+          "id": "04",
+          "answerable": true,
+          "facts": [
+            {
+              "fact": "delta != 0 / invariance",
+              "present": true
+            },
+            {
+              "fact": "pooling bias",
+              "present": true
+            }
+          ]
+        },
+        {
+          "id": "05",
+          "answerable": true,
+          "facts": [
+            {
+              "fact": "evidence id",
+              "present": true
+            },
+            {
+              "fact": "seed 42",
+              "present": true
+            },
+            {
+              "fact": "reproduce command",
+              "present": true
+            },
+            {
+              "fact": "data link",
+              "present": true
+            }
+          ]
+        },
+        {
+          "id": "06",
+          "answerable": true,
+          "facts": [
+            {
+              "fact": "existing theory",
+              "present": true
+            },
+            {
+              "fact": "open question on knowledge retention",
+              "present": true
+            }
+          ]
+        },
+        {
+          "id": "07",
+          "answerable": true,
+          "facts": [
+            {
+              "fact": "planned status",
+              "present": true
+            },
+            {
+              "fact": "no results",
+              "present": true
+            }
+          ]
+        },
+        {
+          "id": "08",
+          "answerable": true,
+          "facts": [
+            {
+              "fact": "not guaranteed",
+              "present": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

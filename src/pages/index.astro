@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/home/Hero.astro';
+import Manifesto from '../components/home/Manifesto.astro';
+import KnowledgeAtlas from '../components/home/KnowledgeAtlas.astro';
+import FeaturedResearch from '../components/home/FeaturedResearch.astro';
+import ArchiveFeed from '../components/home/ArchiveFeed.astro';
+import TwoWays from '../components/home/TwoWays.astro';
+import { SITE } from '../config/site';
+import { absoluteUrl } from '../lib/paths';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE.name,
+    alternateName: 'HAR',
+    url: SITE.baseUrl,
+    description: SITE.description.en,
+    inLanguage: ['ko', 'en'],
+    license: SITE.licenses.content.url,
+    publisher: { '@type': 'Person', name: SITE.defaultAuthor },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'DataCatalog',
+    name: `${SITE.name} knowledge index`,
+    url: absoluteUrl('for-ai/'),
+    description: 'Machine-readable topics, claims, evidence, sources and events. Research 01 is synthetic and theoretical only.',
+  },
+];
+---
+
+<BaseLayout title={SITE.name} description={SITE.description.ko} path="" jsonLd={jsonLd}>
+  <Hero />
+  <Manifesto />
+  <KnowledgeAtlas />
+  <FeaturedResearch />
+  <ArchiveFeed />
+  <TwoWays />
+</BaseLayout>

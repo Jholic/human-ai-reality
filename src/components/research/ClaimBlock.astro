@@ -1,0 +1,179 @@
+---
+import type { Claim } from '../../lib/knowledge/schemas';
+import { CLAIM_KIND, EPISTEMIC } from '../../lib/labels';
+import { loadKnowledge } from '../../lib/knowledge/validate';
+
+interface Props {
+  claim: Claim;
+}
+const { claim: c } = Astro.props;
+const kb = loadKnowledge();
+const ev = c.evidence_ids.map((id) => kb.evidence.find((e) => e.id === id)).filter((e) => e !== undefined);
+const src = c.source_ids.map((id) => kb.sources.find((s) => s.id === id)).filter((s) => s !== undefined);
+const kindClass =
+  c.kind === 'synthetic-observation'
+    ? 'badge badge-synthetic'
+    : c.kind === 'derived-result'
+      ? 'badge badge-demo'
+      : c.kind === 'hypothesis' || c.kind === 'question'
+        ? 'badge badge-human'
+        : 'badge';
+---
+
+<article class="claim" id={c.anchor} aria-labelledby={`${c.anchor}-h`}>
+  <header class="claim-head">
+    <h3 id={`${c.anchor}-h`} class="claim-id">
+      <a href={`#${c.anchor}`} aria-label={`${c.id} 링크`}>
+        {c.id}
+      </a>
+    </h3>
+    <span class={kindClass} title={CLAIM_KIND[c.kind]?.definition.ko}>
+      {c.kind}
+    </span>
+    <span class="badge" title={EPISTEMIC[c.epistemic_status]?.definition.ko}>
+      {c.epistemic_status}
+    </span>
+    <span class="ver small muted num">
+      v{c.version} · {c.updated_at}
+    </span>
+  </header>
+  <p class="st">{c.statement.ko}</p>
+  <p class="st-en muted" lang="en">
+    {c.statement.en}
+  </p>
+  <details class="disclosure">
+    <summary>근거·가정·한계·반례 · Evidence, assumptions, limits</summary>
+    <div class="disclosure-body small">
+      <dl>
+        <dt>근거 Evidence</dt>
+        <dd>
+          {ev.length ? (
+            ev.map((e) => (
+              <a href={`#${e.id.toLowerCase()}`} class="pill">
+                {e.id} · {e.type}
+              </a>
+            ))
+          ) : (
+            <span class="muted">없음 — 이 주장은 근거 없이 제안된 상태입니다.</span>
+          )}
+        </dd>
+        {c.assumptions.length > 0 && (
+          <>
+            <dt>가정 Assumptions</dt>
+            <dd lang="en">
+              <ul>
+                {c.assumptions.map((a) => (
+                  <li>{a}</li>
+                ))}
+              </ul>
+            </dd>
+          </>
+        )}
+        {c.limitations.length > 0 && (
+          <>
+            <dt>한계 Limitations</dt>
+            <dd lang="en">
+              <ul>
+                {c.limitations.map((a) => (
+                  <li>{a}</li>
+                ))}
+              </ul>
+            </dd>
+          </>
+        )}
+        {c.counterexamples.length > 0 && (
+          <>
+            <dt>반례 Counterexamples</dt>
+            <dd lang="en">
+              <ul>
+                {c.counterexamples.map((a) => (
+                  <li>{a}</li>
+                ))}
+              </ul>
+            </dd>
+          </>
+        )}
+        {src.length > 0 && (
+          <>
+            <dt>출처 Sources</dt>
+            <dd>
+              {src.map((s) => (
+                <a href={`#${s.id.toLowerCase()}`} class="pill">
+                  {s.id}
+                </a>
+              ))}
+            </dd>
+          </>
+        )}
+      </dl>
+    </div>
+  </details>
+</article>
+
+<style>
+  .claim {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.1rem 0.4rem;
+    background: var(--panel);
+    margin-bottom: 0.9rem;
+    scroll-margin-top: calc(var(--header-h) + 16px);
+  }
+  .claim:target {
+    border-color: var(--human);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--human) 25%, transparent);
+  }
+  .claim-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.6rem;
+  }
+  .claim-id {
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    margin: 0 0.3rem 0 0;
+  }
+  .claim-id a {
+    color: var(--text);
+  }
+  .ver {
+    margin-left: auto;
+  }
+  .st {
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+  }
+  .st-en {
+    font-size: 0.93rem;
+  }
+  .claim .disclosure {
+    background: var(--bg);
+  }
+  dl {
+    margin: 0;
+  }
+  dt {
+    font-weight: 700;
+    margin-top: 0.6rem;
+    color: var(--text-2);
+  }
+  dd {
+    margin: 0.2rem 0 0;
+  }
+  dd ul {
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+  .pill {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.1rem 0.55rem;
+    margin: 0.1rem 0.3rem 0.1rem 0;
+    text-decoration: none;
+  }
+</style>

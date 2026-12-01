@@ -1,0 +1,172 @@
+---
+// The knowledge loop: Human → AI → Reality → Knowledge → Human. Pure SVG; animation is CSS only.
+const R = 168;
+const C = 260;
+const nodes = [
+  { id: 'human', label: 'Human', ko: '질문 · 가치 · 선택', color: 'var(--human)', angle: -90 },
+  { id: 'ai', label: 'AI', ko: '조사 · 대안 · 반론', color: 'var(--ai)', angle: 0 },
+  { id: 'reality', label: 'Reality', ko: '관측 · 결과 · 반례', color: 'var(--reality)', angle: 90 },
+  { id: 'knowledge', label: 'Knowledge', ko: '출처 · 조건 · 버전', color: 'var(--knowledge)', angle: 180 },
+];
+const pos = (deg: number, r = R) => ({ x: C + r * Math.cos((deg * Math.PI) / 180), y: C + r * Math.sin((deg * Math.PI) / 180) });
+const arcs = nodes.map((n, i) => {
+  const next = nodes[(i + 1) % nodes.length]!;
+  const a0 = n.angle + 14;
+  const a1 = next.angle - 14 + (next.angle < n.angle ? 360 : 0);
+  const p0 = pos(a0);
+  const p1 = pos(a1);
+  return {
+    d: `M ${p0.x.toFixed(1)} ${p0.y.toFixed(1)} A ${R} ${R} 0 0 1 ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`,
+    from: n.color,
+    to: next.color,
+    id: `${n.id}-${next.id}`,
+  };
+});
+const labelPos = (n: (typeof nodes)[number]) => {
+  const p = pos(n.angle, R + 58);
+  return p;
+};
+---
+
+<figure class="loop" data-parallax>
+  <svg viewBox="-120 -10 760 560" role="img" aria-labelledby="loop-title loop-desc">
+    <title id="loop-title">Knowledge loop</title>
+    <desc id="loop-desc">
+      Human에서 AI, Reality, Knowledge를 거쳐 다시 Human으로 돌아가는 순환. 인간이 질문하고, AI가 탐색과 반론을 돕고, 현실의 관측이 가설을 수정하며, 그 결과가
+      출처와 조건을 갖춘 지식으로 남는다.
+    </desc>
+    <defs>
+      {arcs.map((a) => (
+        <linearGradient id={`g-${a.id}`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="520" y2="520">
+          <stop offset="0" stop-color={a.from} />
+          <stop offset="1" stop-color={a.to} />
+        </linearGradient>
+      ))}
+      <marker id="loop-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" fill="var(--text-3)"></path>
+      </marker>
+    </defs>
+    <circle cx={C} cy={C} r={R} fill="none" stroke="var(--line-soft)" stroke-width="1"></circle>
+    <circle cx={C} cy={C} r={R - 52} fill="none" stroke="var(--line-soft)" stroke-width="1" stroke-dasharray="2 6"></circle>
+    {arcs.map((a, i) => (
+      <g>
+        <path
+          d={a.d}
+          fill="none"
+          stroke={`url(#g-${a.id})`}
+          stroke-width="2.5"
+          stroke-linecap="round"
+          class="arc"
+          style={`--i:${i}`}
+          marker-end="url(#loop-arrow)"
+        />
+        <path d={a.d} fill="none" stroke="var(--knowledge)" stroke-width="2.5" stroke-linecap="round" class="flow deco" style={`--i:${i}`} />
+      </g>
+    ))}
+    {nodes.map((n) => {
+      const p = pos(n.angle);
+      const l = labelPos(n);
+      const anchor = n.angle === 0 ? 'start' : n.angle === 180 ? 'end' : 'middle';
+      const lx = n.angle === 0 ? p.x + 30 : n.angle === 180 ? p.x - 30 : l.x;
+      const ly = n.angle === -90 ? p.y - 44 : n.angle === 90 ? p.y + 52 : p.y - 4;
+      return (
+        <g class="node">
+          <circle cx={p.x} cy={p.y} r="22" fill="var(--bg)" stroke={n.color} stroke-width="2" />
+          <circle cx={p.x} cy={p.y} r="7" fill={n.color} />
+          <text x={lx} y={ly} text-anchor={anchor} class="lbl" fill="var(--text)">
+            {n.label}
+          </text>
+          <text x={lx} y={ly + 20} text-anchor={anchor} class="sub" fill="var(--text-2)">
+            {n.ko}
+          </text>
+        </g>
+      );
+    })}
+    <text x={C} y={C - 6} text-anchor="middle" class="center" fill="var(--text-2)">
+      Think · Act
+    </text>
+    <text x={C} y={C + 16} text-anchor="middle" class="center" fill="var(--text-2)">
+      Observe · Share
+    </text>
+  </svg>
+  <figcaption class="sr-only">지식 순환 개념도 (장식이 아닌 프로젝트 구조 설명)</figcaption>
+</figure>
+
+<script>
+  const fig = document.querySelector<HTMLElement>('[data-parallax]');
+  const root = document.documentElement;
+  if (fig && window.matchMedia('(pointer: fine)').matches) {
+    let raf = 0;
+    window.addEventListener('pointermove', (e) => {
+      if (root.dataset['motion'] === 'off' || root.dataset['reading'] === 'on') return;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const dx = (e.clientX / window.innerWidth - 0.5) * 10;
+        const dy = (e.clientY / window.innerHeight - 0.5) * 10;
+        fig.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+      });
+    });
+  }
+</script>
+
+<style>
+  .loop {
+    margin: 0;
+    transition: transform 400ms var(--ease);
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .lbl {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .sub {
+    font-size: 13px;
+  }
+  .center {
+    font-size: 13px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.08em;
+  }
+  .arc {
+    stroke-dasharray: 300;
+    stroke-dashoffset: 0;
+  }
+  .flow {
+    stroke-dasharray: 2 26;
+    opacity: 0.55;
+  }
+  :global(html[data-motion='on']) .arc {
+    animation: draw 1.4s var(--ease) both;
+    animation-delay: calc(var(--i) * 0.25s);
+  }
+  :global(html[data-motion='on']) .flow {
+    animation: flow 6s linear infinite;
+    animation-delay: calc(1.6s + var(--i) * 0.2s);
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 300;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -280;
+    }
+  }
+  @media (max-width: 480px) {
+    .sub {
+      font-size: 15px;
+    }
+    .lbl {
+      font-size: 22px;
+    }
+  }
+</style>

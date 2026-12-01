@@ -1,0 +1,109 @@
+---
+import { withBase } from '../../lib/paths';
+const rows = [
+  ['풍부한 시각화, 애니메이션, 스크롤 내러티브', '정적 HTML, Markdown, JSON/JSONL, CSV'],
+  ['연구 지도와 카드', 'manifest와 graph의 명시적 관계'],
+  ['조작 가능한 실험', '같은 모델 코드, 파라미터, seed, 재현 명령'],
+  ['주장과 근거를 펼쳐 보기', 'claim ID → evidence ID → source URL'],
+  ['읽기 좋은 이야기', 'TL;DR, 원자적 주장, 조건, 반례, 불확실성'],
+  ['시간 순서의 활동 피드', '사건 기록, 변경 이력, RSS'],
+];
+---
+
+<section class="section two-ways" aria-labelledby="two-title">
+  <div class="container">
+    <div class="readable" data-reveal>
+      <span class="eyebrow">Two ways to explore</span>
+      <h2 id="two-title">두 개의 표면, 하나의 지식 원천</h2>
+      <p class="lede">
+        사람이 보는 화면과 AI가 읽는 파일은 같은 원본(Markdown과 검증된 데이터)에서 빌드됩니다. 애니메이션이 보여주는 모든 숫자는 정적 텍스트와 표에도 있습니다.
+        AI용 파일은 숨겨진 복사본이 아니라 같은 근거를 가진 간결한 표현입니다.
+      </p>
+    </div>
+    <div class="table-scroll" data-reveal>
+      <table class="data compare">
+        <caption>Human surface와 AI surface의 대응</caption>
+        <thead>
+          <tr>
+            <th scope="col">
+              <span class="dot h" aria-hidden="true"></span>Human surface
+            </th>
+            <th scope="col">
+              <span class="dot a" aria-hidden="true"></span>AI surface
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([h, a]) => (
+            <tr>
+              <td>{h}</td>
+              <td>{a}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <div class="cards">
+      <a class="card panel panel-pad" href={withBase('research/')} data-reveal>
+        <span class="eyebrow">For people</span>
+        <h3>연구 목록과 전시</h3>
+        <p class="muted">상태와 분야로 거르고, 제목·요약·태그로 검색합니다.</p>
+      </a>
+      <a class="card panel panel-pad" href={withBase('for-ai/')} data-reveal>
+        <span class="eyebrow">For machines</span>
+        <h3>AI용 데이터 설명서</h3>
+        <p class="muted">파일별 크기와 해시, 스키마, 근거 상태 사전, 인용 예시.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .two-ways {
+    border-top: 1px solid var(--line-soft);
+  }
+  .compare {
+    margin-top: 1.5rem;
+  }
+  .compare td {
+    width: 50%;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 0.5rem;
+  }
+  .dot.h {
+    background: var(--human);
+  }
+  .dot.a {
+    background: var(--ai);
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 2rem;
+  }
+  .card {
+    color: var(--text);
+    text-decoration: none;
+    transition:
+      border-color 200ms,
+      transform 200ms var(--ease);
+  }
+  .card:hover {
+    border-color: var(--text-3);
+    transform: translateY(-2px);
+  }
+  .card p {
+    margin: 0;
+  }
+  @media (max-width: 640px) {
+    .cards {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

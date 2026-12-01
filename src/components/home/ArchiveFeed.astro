@@ -1,0 +1,89 @@
+---
+import { loadKnowledge } from '../../lib/knowledge/validate';
+import EventList from '../EventList.astro';
+import { withBase } from '../../lib/paths';
+
+const kb = loadKnowledge();
+const sorted = [...kb.events].sort((a, b) => (b.occurred_at + b.event_id).localeCompare(a.occurred_at + a.event_id));
+const recent = sorted.filter((e) => e.event_type !== 'publication' || e.topic_id === 'HAR-01').slice(0, 5);
+const counts = {
+  actions: kb.actions.filter((a) => a.performed).length,
+  outcomes: kb.outcomes.length,
+  decisions: kb.decisions.length,
+};
+---
+
+<section class="section archive" aria-labelledby="archive-title">
+  <div class="container archive-grid">
+    <div class="readable" data-reveal>
+      <span class="eyebrow">Archive feed</span>
+      <h2 id="archive-title">기록된 것만 보여줍니다</h2>
+      <p class="lede">아카이브는 2026-12-01에 시작했습니다. 지금 있는 기록은 공개 정책 결정, 연구 01 공개, 계획 주제 등록, 사이트 배포뿐입니다.</p>
+      <ul class="stats">
+        <li>
+          <span class="num big">{kb.events.length}</span>
+          <span>공개 사건</span>
+        </li>
+        <li>
+          <span class="num big">{counts.decisions}</span>
+          <span>결정 기록</span>
+        </li>
+        <li>
+          <span class="num big">{counts.actions}</span>
+          <span>실행 기록</span>
+        </li>
+        <li>
+          <span class="num big">{counts.outcomes}</span>
+          <span>결과 기록 — 아직 없음</span>
+        </li>
+      </ul>
+      <p class="muted small">숫자는 저장소의 레코드 수를 그대로 센 값입니다. 방문자 수·인용 수 같은 지표는 수집하지 않습니다.</p>
+      <a class="btn btn-sm" href={withBase('timeline/')}>
+        전체 타임라인 <span aria-hidden="true">→</span>
+      </a>
+    </div>
+    <div>
+      <EventList events={recent} />
+    </div>
+  </div>
+</section>
+
+<style>
+  .archive {
+    border-top: 1px solid var(--line-soft);
+  }
+  .archive-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(24px, 4vw, 64px);
+  }
+  .stats {
+    list-style: none;
+    margin: 1.5rem 0 1rem;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .stats li {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 0.8rem 1rem;
+    display: flex;
+    flex-direction: column;
+    font-size: 0.88rem;
+    color: var(--text-2);
+  }
+  .big {
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  @media (max-width: 900px) {
+    .archive-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

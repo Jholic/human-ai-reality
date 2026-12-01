@@ -1,0 +1,156 @@
+[
+  {
+    "id": "HAR-01-E001",
+    "topic_id": "HAR-01",
+    "type": "derivation",
+    "title": "Conditional variance and Fisher information of the OLS slope",
+    "description": "For y = a + beta·x + epsilon with fixed x, independent N(0, sigma²) errors and an estimated intercept: Var(beta_hat | x) = sigma²/Sxx, and the Fisher information about beta with the intercept treated as a nuisance parameter is Sxx/sigma². For i.i.d. inputs x ~ N(0, s²), E[Sxx] = (n − 1)s². These are textbook results restated with their assumptions.",
+    "source_ids": [],
+    "artifact_links": [
+      {
+        "href": "knowledge/experiments/01/model.md",
+        "media_type": "text/markdown",
+        "description": "Model definition, derivation steps and reproduction guide"
+      }
+    ],
+    "method": "Analytic derivation; identities checked numerically by unit tests (scaling of Sxx, information and oracle SE).",
+    "data_origin": "none",
+    "synthetic": null,
+    "reproduction": "npm run test (tests/unit/simulation.test.ts: 'scaling Sxx by k²…')",
+    "limitations": ["assumes independence, linearity and known Gaussian noise", "does not cover closed-loop feedback, dynamics or multiple inputs"],
+    "license_id": "CC-BY-4.0",
+    "review_status": "not-reviewed"
+  },
+  {
+    "id": "HAR-01-E002",
+    "topic_id": "HAR-01",
+    "type": "synthetic",
+    "title": "Default learning dataset (seed 42) for two virtual machines",
+    "description": "120 synthetic observations per virtual machine generated from the HAR-01 model with shared random numbers. Results (slope estimates, Sxx, oracle and residual-based intervals, information ratio) are computed at build time from these samples.",
+    "source_ids": ["SRC-MULBERRY32", "SRC-BOX-MULLER-1958"],
+    "artifact_links": [
+      {
+        "href": "knowledge/experiments/01/default-data.csv",
+        "media_type": "text/csv",
+        "description": "Synthetic samples with parameters in every row"
+      },
+      {
+        "href": "knowledge/experiments/01/default-results.json",
+        "media_type": "application/json",
+        "description": "Computed results and a 400-replication Monte Carlo summary"
+      },
+      {
+        "href": "knowledge/experiments/01/data-dictionary.json",
+        "media_type": "application/json",
+        "description": "Column names, meanings and units"
+      }
+    ],
+    "method": "Simulation with mulberry32 + Box–Muller (cosine branch); OLS with intercept; oracle intervals with known sigma; residual intervals with t(n − 2).",
+    "data_origin": "synthetic",
+    "synthetic": {
+      "generator": "har-01-independent-linear-observation",
+      "generator_version": "1.0.0",
+      "prng": "mulberry32 + box-muller-cosine",
+      "seed_rule": "mulberry32(seed) draws n normals for z, then n normals for e; both machines reuse them (common random numbers)",
+      "params": {
+        "seed": 42,
+        "n": 120,
+        "a": 0.5,
+        "beta": 1.5,
+        "sigma": 0.35,
+        "s_old": 1,
+        "s_new": 0.2
+      },
+      "code_path": "src/lib/simulation/linear.ts",
+      "schema_href": "knowledge/experiments/01/data-dictionary.json"
+    },
+    "reproduction": "npm run reproduce:01 (TypeScript) or python3 scripts/reproduce_01.py (independent stdlib re-implementation)",
+    "limitations": ["synthetic data, not a measurement of any machine", "single explanatory model"],
+    "license_id": "CC-BY-4.0",
+    "review_status": "not-reviewed"
+  },
+  {
+    "id": "HAR-01-E003",
+    "topic_id": "HAR-01",
+    "type": "synthetic",
+    "title": "Transfer simulation: zero-shot, new-only and pooled slope estimates",
+    "description": "Independent old and new datasets under beta_new = beta_old + delta. Single-seed results and a 300-replication Monte Carlo of the squared slope error for methods A, B and C, plus an exact delta sweep over the same replications.",
+    "source_ids": [],
+    "artifact_links": [
+      {
+        "href": "knowledge/experiments/01/transfer-results.json",
+        "media_type": "application/json",
+        "description": "Single run, Monte Carlo summary, break-even delta and sweep"
+      },
+      {
+        "href": "knowledge/experiments/01/transfer-sweep.csv",
+        "media_type": "text/csv",
+        "description": "Monte Carlo MSE of A, B and C for delta from −1 to 1"
+      }
+    ],
+    "method": "Monte Carlo with documented stream seeds; squared slope error (b − beta_new)² averaged over replications.",
+    "data_origin": "synthetic",
+    "synthetic": {
+      "generator": "har-01-transfer",
+      "generator_version": "1.0.0",
+      "prng": "mulberry32 + box-muller-cosine",
+      "seed_rule": "single run: old = deriveSeed(seed, 1), new = deriveSeed(seed, 2); replication r: deriveSeed(seed, 200000 + 2r) and deriveSeed(seed, 200000 + 2r + 1)",
+      "params": {
+        "seed": 42,
+        "a": 0.5,
+        "beta_old": 1.5,
+        "delta": 0,
+        "sigma": 0.35,
+        "n_old": 120,
+        "n_new": 120,
+        "s_old": 1,
+        "s_new": 0.2,
+        "reps": 300
+      },
+      "code_path": "src/lib/simulation/transfer.ts",
+      "schema_href": null
+    },
+    "reproduction": "npm run reproduce:01",
+    "limitations": ["assumes the drift model beta_new = beta_old + delta", "pooling weights use the true sigma (oracle)", "not a transfer-learning guarantee"],
+    "license_id": "CC-BY-4.0",
+    "review_status": "not-reviewed"
+  },
+  {
+    "id": "HAR-01-E004",
+    "topic_id": "HAR-01",
+    "type": "derivation",
+    "title": "Bias and expected squared error of precision-weighted pooling",
+    "description": "With w_old = (1/V_old)/(1/V_old + 1/V_new): b_pool − beta_new = w_old(b_old − beta_old − delta) + w_new(b_new − beta_new), so E[(b_pool − beta_new)² | x] = V_pool + (w_old·delta)², while new-only has V_new and zero-shot has V_old + delta².",
+    "source_ids": [],
+    "artifact_links": [
+      {
+        "href": "knowledge/experiments/01/model.md",
+        "media_type": "text/markdown",
+        "description": "Transfer model and formulas"
+      }
+    ],
+    "method": "Analytic derivation; checked against Monte Carlo means within four Monte Carlo standard errors in unit tests.",
+    "data_origin": "none",
+    "synthetic": null,
+    "reproduction": "npm run test (tests/unit/transfer.test.ts)",
+    "limitations": ["assumes independent datasets and known sigma"],
+    "license_id": "CC-BY-4.0",
+    "review_status": "not-reviewed"
+  },
+  {
+    "id": "HAR-01-E005",
+    "topic_id": "HAR-01",
+    "type": "public-literature",
+    "title": "Prior work on informative data and excitation in system identification",
+    "description": "Pointers to existing literature showing that informative intervals, excitation and informativity are established topics. Listed as context for the open question, not as support for the synthetic results.",
+    "source_ids": ["SRC-BITTENCOURT-2015", "SRC-SHARDT-2015", "SRC-GEVERS-2009"],
+    "artifact_links": [],
+    "method": "Metadata verified via the Crossref API; only the Bittencourt et al. abstract was read.",
+    "data_origin": "public",
+    "synthetic": null,
+    "reproduction": "Follow the DOI links.",
+    "limitations": ["full texts not read", "not a systematic literature review"],
+    "license_id": null,
+    "review_status": "not-reviewed"
+  }
+]

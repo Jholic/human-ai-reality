@@ -1,0 +1,212 @@
+---
+schema_version: "1.0.0"
+id: HAR-01
+slug: 01-learning-paradox
+title:
+  ko: "기술의 발전이 물리 학습을 어렵게 만드는 역설"
+  en: "The Learning Paradox of Better Machines"
+summary:
+  ko: "제어가 좋아져 정상 운전 데이터의 입력 변동이 줄어들면, 같은 표본 수로 얻는 물리 파라미터 정보가 줄어들 수 있다. 합성 데이터로 이 효과와 기존 지식 전이의 득실을 직접 조작해 본다."
+  en: "When better control narrows input variability in normal operating data, the same number of samples can carry less information about a physical parameter. Explore the effect, and the gains and risks of transferring old estimates, with synthetic data."
+question:
+  ko: "정상 운전 변동성의 감소가 물리적 식별 정보와 실험 비용에 어떤 영향을 주는가?"
+  en: "How does reduced variability in normal operation affect identifiable physical information and the cost of experiments?"
+format:
+  ko: "연구 노트 + 실험실"
+  en: "Research note + interactive lab"
+category: industrial-learning
+tags: [system-identification, fisher-information, excitation, transfer, synthetic-data]
+status: interactive-demo
+content_version: "0.1.0"
+published_at: "2026-12-01"
+updated_at: "2026-12-01"
+authors: [project-editor]
+ai_assistance:
+  roles: [drafting, implementation]
+  disclosure:
+    ko: "연구 질문과 가설은 프로젝트 편집자가 정했고, 본문 초안·시뮬레이션 코드·시각화는 AI 개발 에이전트가 작성했습니다. 독립 검토는 아직 없습니다."
+    en: "The research question and hypothesis were set by the project editor; the draft text, simulation code and visualisations were written by an AI development agent. There has been no independent review yet."
+license_id: CC-BY-4.0
+links:
+  - rel: experiment
+    href: knowledge/experiments/01/
+    label:
+      ko: "실험 파일과 재현 안내"
+      en: "Experiment files and reproduction guide"
+  - rel: source-code
+    href: https://github.com/Jholic/human-ai-reality/tree/main/src/lib/simulation
+    label:
+      ko: "시뮬레이션 소스 코드"
+      en: "Simulation source code"
+limitations:
+  - ko: "독립 선형 관측, 단일 입력, 알려진 정규 잡음을 가정한 설명용 모형입니다."
+    en: "An explanatory model assuming independent linear observations, a single input and known Gaussian noise."
+  - ko: "실제 폐루프 운전에서는 입력과 잡음의 상관, 내생성, 동역학, 외란, 비선형성, 시간 상관, 제어 정책에 따라 결과가 달라집니다. 여기의 OLS를 실제 폐루프 물리 식별이나 인과 효과 추정에 그대로 적용할 수 없습니다."
+    en: "In real closed-loop operation, correlation between input and noise, endogeneity, dynamics, disturbances, nonlinearity, time correlation and the control policy change the picture. The OLS here cannot be applied directly to closed-loop physical identification or causal effects."
+  - ko: "모든 데이터는 합성 데이터입니다. 특정 산업 장비, 공정, 세대의 측정값이 아닙니다."
+    en: "All data is synthetic. Nothing here is a measurement of a specific industrial machine, process or generation."
+  - ko: "지속적 여기와 정보성 있는 데이터는 기존 시스템 식별 이론의 개념이며, 이 페이지의 수학은 새로운 정리가 아닙니다."
+    en: "Persistent excitation and informative data are established system-identification concepts; the mathematics on this page is not a new theorem."
+tldr_en: "Under a simple independent linear observation model with fixed measurement noise, reduced input variability can lower information about a physical parameter and increase estimation uncertainty. The interactive demonstration uses synthetic data to illustrate this effect and how transferring prior estimates may help or hurt under parameter drift. With the default settings (input spread reduced from 1 to 0.2, 120 samples per virtual machine, noise 0.35, seed 42) the realised information falls to 0.04 of its old value and the oracle standard error of the slope grows five-fold; matching the old precision from normal operation alone needs roughly 25 times as many samples. This is not evidence from a production machine, nor a new theorem in system identification. The open research question concerns knowledge retention and reacquisition cost across industrial equipment generations."
+record_plan:
+  - ko: "피드백 제어, 시간 상관, 다중 입력이 있는 합성 모형으로 확장하고 결과가 어떻게 달라지는지 기록"
+    en: "Extend to synthetic models with feedback control, time correlation and multiple inputs, and record how the results change"
+  - ko: "공개 데이터셋 가운데 정상 운전 구간과 여기 실험 구간이 함께 있는 자료를 찾아 검증 가능성 검토"
+    en: "Look for public datasets containing both normal-operation and excitation-experiment intervals and assess whether they allow a real test"
+  - ko: "실제 장비 데이터는 조직의 공개 승인과 근거 검토가 끝난 경우에만 추가"
+    en: "Add real equipment data only after organisational approval for publication and an evidence review"
+evidence_scope: "synthetic and theoretical only"
+---
+
+import Scene from '../../components/research/Scene.astro';
+import MathBlock from '../../components/research/MathBlock.astro';
+import MachineSignals from '../../components/research/MachineSignals.astro';
+import VariabilityPanels from '../../components/research/VariabilityPanels.astro';
+import DefaultResults from '../../components/research/DefaultResults.astro';
+import ResourceLinks from '../../components/research/ResourceLinks.astro';
+import LearningLab from '../../components/lab/LearningLab.tsx';
+import CostLab from '../../components/lab/CostLab.tsx';
+import TransferLab from '../../components/lab/TransferLab.tsx';
+
+<p class="big-statement">기계가 더 좋아질수록, 그 기계로부터 새로운 지식을 얻기가 어려워질 수 있다.<span class="en" lang="en">Better machines can make it harder to learn how they work.</span></p>
+
+이 페이지는 특정 산업 장비의 실증 결과가 아닙니다. **정상 운전 데이터에 담긴 정보량과 식별(identification) 문제**를 가장 작은 투명한 모형으로 설명하는 일반화된 연구 노트입니다. 비공개 산업 경험은 연구 동기일 뿐이며, 구체적인 장비·공정·세대·파라미터·성과·내부 데이터는 공개하지 않습니다.
+
+**중심 가설.** 제어 성능이 좋아져 입력 변동성과 유효한 탐색 방향이 줄어들면, 다른 조건이 같을 때 특정 모델 파라미터의 식별 불확실성이 커질 수 있다. 이것이 장비 세대 전환 뒤 기존 Action 모델의 재학습 비용에 어떤 영향을 주는지는 아직 답이 없는 연구 질문이다. 장비 성능 향상이 반드시 정보량 감소를 뜻하지는 않는다. 충분한 여기(excitation), 센서 개선, 다른 실험 설계, 유효한 기존 지식의 전이가 이를 상쇄할 수 있다.
+
+<Scene n="01" en="A better machine, a harder question">
+
+## Scene 01 — A better machine, a harder question
+
+같은 일을 하는 두 개의 가상 제어 시스템이 있습니다. 왼쪽의 구세대 장비는 입력이 넓게 흔들립니다. 오른쪽의 개선된 장비는 제어가 좋아져 입력이 좁은 범위에 머뭅니다. 운전 성능으로 보면 오른쪽이 낫습니다. 그런데 이 장비에서 **입력이 출력에 얼마나 영향을 주는지(기울기 β)** 를 데이터로 배워야 한다면 어느 쪽이 더 쉬울까요?
+
+<MachineSignals />
+
+<p class="big-statement" data-reveal>성능은 학습 가능성과 같지 않다.<span class="en" lang="en">Performance is not the same as learnability.</span></p>
+
+</Scene>
+
+<Scene n="02" en="The information hidden in variability">
+
+## Scene 02 — The information hidden in variability
+
+아래 두 산점도는 **같은 표본 수, 같은 잡음, 같은 난수**로 만든 합성 데이터입니다. 바뀐 것은 입력의 산포 s뿐입니다. 두 그림은 x축과 y축 범위가 같습니다. 원(●)은 넓은 산포, 삼각형(▲)은 좁은 산포입니다. 점은 표본 순서대로 나타나지만, 아래 숫자는 고정된 데이터에서 미리 계산한 값입니다.
+
+<VariabilityPanels />
+
+좁은 산포에서도 점들은 같은 직선 주위에 있습니다. 하지만 x가 거의 움직이지 않으니 같은 크기의 잡음이 기울기 추정을 훨씬 크게 흔듭니다. 회귀선은 상관을 요약할 뿐이며 원인을 증명하지 않습니다.
+
+</Scene>
+
+<Scene n="03" en="Interactive Lab: Control vs. learnability">
+
+## Scene 03 — Interactive Lab: Control vs. learnability
+
+모형은 의도적으로 가장 작게 만들었습니다. 독립 관측, 절편이 있는 선형 회귀, 정규 잡음입니다. 두 가상 장비는 표준정규 난수 z와 잡음 난수 e를 **공유**하므로(공통 난수), 차이는 입력 산포 s 하나뿐입니다.
+
+<MathBlock tex="y_i = a + \beta x_i + \varepsilon_i,\quad x_i = s\,z_i,\quad z_i \sim N(0,1),\ \varepsilon_i \sim N(0,\sigma^2)" label="y_i = a + beta x_i + epsilon_i, x_i = s z_i, z_i ~ N(0,1), epsilon_i ~ N(0, sigma^2)" />
+
+<MathBlock tex="S_{xx} = \sum_i (x_i - \bar x)^2,\qquad \hat\beta = \frac{\sum_i (x_i-\bar x)(y_i-\bar y)}{S_{xx}}" label="Sxx = sum (x_i - mean x)^2, beta_hat = sum (x_i - mean x)(y_i - mean y) / Sxx" />
+
+<MathBlock tex="\operatorname{Var}(\hat\beta \mid x) = \frac{\sigma^2}{S_{xx}},\qquad \mathrm{SE}_{\text{oracle}} = \frac{\sigma}{\sqrt{S_{xx}}},\qquad I_{\beta\mid a} = \frac{S_{xx}}{\sigma^2}" label="Var(beta_hat | x) = sigma^2 / Sxx, SE_oracle = sigma / sqrt(Sxx), I = Sxx / sigma^2" />
+
+I는 절편을 장애모수(nuisance)로 둔, σ를 아는 경우의 조건부 Fisher 정보입니다. **oracle 95% 구간** β̂ ± 1.959964·SE는 참 잡음 분산을 안다고 가정하므로 현실 데이터에서 자동으로 성립하지 않습니다. 그래서 잔차로 σ를 추정하고 자유도 n − 2의 t 분포를 쓰는 **잔차 기반 구간**을 따로 보여 줍니다.
+
+<LearningLab client:visible />
+
+<DefaultResults part="learning" />
+
+> **In English.** Both virtual machines share the same standard-normal draws, so the only difference is the input spread s. The information about the slope is Sxx/σ², so shrinking s by a factor of five shrinks the information to 1/25 and multiplies the oracle standard error by five — exactly, for these shared draws. Move the sliders: every chart, number and download is recomputed from the same function.
+
+</Scene>
+
+<Scene n="04" en="The cost of reacquiring knowledge">
+
+## Scene 04 — The cost of reacquiring knowledge
+
+독립 정규 입력에서는 E[Sxx] = (n − 1)s²입니다. 구세대 설계(n, s_old)와 **같은 기대 정보량**을 개선 장비의 정상 운전 데이터만으로 얻으려면 대략 다음 표본 수가 필요합니다.
+
+<MathBlock tex="n(s_{\text{new}}) = 1 + (n-1)\left(\frac{s_{\text{old}}}{s_{\text{new}}}\right)^2 \quad\Rightarrow\quad \frac{n(s_{\text{new}})}{n} \approx \left(\frac{s_{\text{old}}}{s_{\text{new}}}\right)^2" label="n(s_new) = 1 + (n - 1)(s_old / s_new)^2, ratio approximately (s_old/s_new)^2" />
+
+예를 들어 s가 1에서 0.2로 줄면(1/5), 정보량은 약 1/25이 되고 같은 정밀도를 유지하려면 약 25배의 표본, 즉 n = 120 대신 약 2,976개가 필요할 수 있습니다. 이것은 독립·동일 잡음·단일 입력이라는 설명용 가정에서 나온 **근사**이며 산업 현장의 측정값이 아닙니다. 엄밀하게는 E[SE]와 1/√E[Sxx]가 같지 않으므로, 설명용 근사와 위 실험실의 실제 표본 계산을 구분해 읽어 주세요.
+
+처음 화면은 **상대 표본 비용과 가상 실험 횟수**만 보여 줍니다. 원화나 시간으로 바꾸고 싶다면 직접 가정값을 입력하세요. 그 결과는 입력한 가정의 산술이지 실제 제조 비용 절감률이 아닙니다.
+
+<CostLab client:visible />
+
+</Scene>
+
+<Scene n="05" en="Can knowledge survive a machine upgrade?">
+
+## Scene 05 — Can knowledge survive a machine upgrade?
+
+구세대에서 이미 배운 기울기를 새 장비에 쓸 수 있을까요? 여기서는 세대 간 관계를 **명시적으로 가정**합니다: β_new = β_old + δ. 두 데이터셋은 Scene 03과 달리 서로 독립된 난수 스트림을 씁니다(정밀도 결합의 독립성 가정).
+
+<MathBlock tex="\text{A: } \hat\beta_{\text{old}},\qquad \text{B: } \hat\beta_{\text{new}},\qquad \text{C: } \hat\beta_{\text{pool}} = \frac{\hat\beta_{\text{old}}/V_{\text{old}} + \hat\beta_{\text{new}}/V_{\text{new}}}{1/V_{\text{old}} + 1/V_{\text{new}}}" label="A: b_old, B: b_new, C: precision-weighted pooling (b_old/V_old + b_new/V_new)/(1/V_old + 1/V_new)" />
+
+<MathBlock tex="\mathbb{E}\big[(\hat\beta_{\text{pool}} - \beta_{\text{new}})^2 \mid x\big] = V_{\text{pool}} + (w_{\text{old}}\,\delta)^2,\qquad w_{\text{old}} = \frac{1/V_{\text{old}}}{1/V_{\text{old}} + 1/V_{\text{new}}}" label="E[(b_pool - beta_new)^2 | x] = V_pool + (w_old delta)^2" />
+
+평가 기준은 제곱 기울기 오차 (b − β_new)²의 Monte Carlo 평균 하나뿐입니다. δ = 0이면 결합(C)이 가장 정확해지지만, 불변성 가정이 틀리면(δ ≠ 0) C는 편향되고, 전이가 실패하는 구간이 생깁니다. **실패하는 구간에서도 그래프를 숨기지 않습니다.**
+
+<TransferLab client:visible />
+
+<DefaultResults part="transfer" />
+
+C는 일반적인 전이학습의 보장도, 실제 산업 Action 최적화도 아닙니다. 이 페이지에서 'Action'은 실제 장비 제어를 수행한다는 뜻이 아니며, 실제 최적 제어 성과는 따로 검증해야 합니다.
+
+</Scene>
+
+<Scene n="06" en="Human × AI × Reality">
+
+## Scene 06 — Human × AI × Reality
+
+이 연구가 어떻게 만들어졌는지를 세 역할로 나눠 정리합니다. 아래는 편집적 요약이며, 대화 원문이나 인용문이 아닙니다. 원문은 소유자가 따로 제공하고 검토하기 전까지 사용하지 않습니다.
+
+<div class="har-cols">
+  <div class="har-col h panel">
+    <h4>Human · 질문의 재정의</h4>
+    <p>“더 좋은 제어는 더 좋다”라는 익숙한 전제를 “더 좋은 제어는 그 장비에 대해 배울 수 있는 것을 어떻게 바꾸는가, 그리고 세대가 바뀔 때 지식을 다시 얻는 비용은 얼마인가”라는 질문으로 바꿨습니다.</p>
+  </div>
+  <div class="har-col a panel">
+    <h4>AI · 수학적 설명과 경쟁 가설</h4>
+    <p>가능한 설명: 정보량 Sxx/σ²이 입력 산포에 비례해 줄어든다. 경쟁 가설과 반례: 잡음 감소가 상쇄할 수 있다(HAR-01-C011), 폐루프에서는 입력과 잡음이 상관되어 OLS가 편향될 수 있다, 계획된 여기 실험이나 유효한 기존 지식 전이가 비용을 줄일 수 있다. AI의 설명은 자동으로 사실이 되지 않습니다.</p>
+  </div>
+  <div class="har-col r panel">
+    <h4>Reality · 실증 미공개/미검증</h4>
+    <p>이 페이지의 모든 결과는 원리를 설명하는 합성 시뮬레이션입니다. 실제 장비에서의 검증은 <strong>공개된 자료가 없습니다</strong>. 확정되지 않은 연구 성과는 ‘실증 미공개/미검증’으로 표시합니다.</p>
+  </div>
+</div>
+
+</Scene>
+
+<Scene n="07" en="What we know / What we don't">
+
+## Scene 07 — What we know / What we don't
+
+<div class="know-grid">
+  <div class="panel">
+    <h4>가정 아래 아는 것</h4>
+    <ul>
+      <li>독립 선형 모형에서 입력 산포가 줄면 기울기 정보가 준다 — <a href="#claim-har-01-c001">HAR-01-C001</a></li>
+      <li>공통 난수에서 정보량은 정확히 r²배, oracle SE는 1/r배 — <a href="#claim-har-01-c002">C002</a></li>
+      <li>s가 1/5이면 같은 기대 정밀도에 약 25배 표본 — <a href="#claim-har-01-c003">C003</a> (근사)</li>
+      <li>δ = 0이면 정밀도 가중 결합이 유리하고, δ가 크면 편향으로 불리 — <a href="#claim-har-01-c005">C005</a>, <a href="#claim-har-01-c006">C006</a></li>
+      <li>잡음이 같은 비율로 줄면 정보량은 그대로 — <a href="#claim-har-01-c011">C011</a> (반례)</li>
+    </ul>
+  </div>
+  <div class="panel">
+    <h4>모르는 것</h4>
+    <ul>
+      <li>실제 산업 장비 세대에서 재획득 비용이 커지는가 — <a href="#claim-har-01-c008">C008</a>, 가설·미검증</li>
+      <li>피드백 제어, 동역학, 외란, 비선형성, 시간 상관, 다중 입력이 있을 때의 크기</li>
+      <li>지속적 여기·정보성 데이터 같은 기존 이론과 세대 간 지식 보존 문제의 연결 — <a href="#claim-har-01-c010">C010</a></li>
+      <li>실제 Action 모델의 성과에 미치는 영향</li>
+    </ul>
+  </div>
+</div>
+
+지속적 여기(persistent excitation)와 정보성 있는 데이터(informative data)는 기존 시스템 식별 이론의 핵심 개념이며, 이 페이지의 수학은 새로운 정리가 아닙니다. 정상 운전 기록에서 식별에 쓸 만한 구간을 찾는 연구(Bittencourt 외, 2015)와 폐루프 식별의 최소 여기 조건에 관한 연구(Shardt 외, 2015)가 이미 있습니다. 남은 질문은 **이 기존 이론이 장비 세대 전환과 산업 Action 지식의 보존 문제에 어떻게 연결되는가**입니다. 연구 02(산업적 지식의 수명과 감가상각)와의 연결은 편집적 관련성입니다.
+
+<ResourceLinks />
+
+</Scene>

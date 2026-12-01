@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/paths';
+---
+
+<BaseLayout title="404 · 페이지 없음" description="요청한 페이지를 찾을 수 없습니다." path="404.html">
+  <section class="section">
+    <div class="container readable">
+      <span class="eyebrow">404</span>
+      <h1>페이지를 찾을 수 없습니다</h1>
+      <p class="lede">주소가 바뀌었거나 아직 만들어지지 않은 페이지입니다. 계획 단계의 주제는 질문만 공개되어 있습니다.</p>
+      <ul>
+        <li>
+          <a href={withBase('')}>홈</a>
+        </li>
+        <li>
+          <a href={withBase('research/')}>연구 목록</a>
+        </li>
+        <li>
+          <a href={withBase('research/01-learning-paradox/')}>연구 01 · The Learning Paradox of Better Machines</a>
+        </li>
+        <li>
+          <a href={withBase('for-ai/')}>For AI · 기계용 파일 안내</a>
+        </li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

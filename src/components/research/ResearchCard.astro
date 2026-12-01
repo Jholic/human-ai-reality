@@ -1,0 +1,92 @@
+---
+import type { TopicRecord } from '../../lib/knowledge/schemas';
+import { withBase, topicPage } from '../../lib/paths';
+import { STATUS, CATEGORY, statusBadgeClass } from '../../lib/labels';
+
+interface Props {
+  topic: TopicRecord;
+}
+const { topic: t } = Astro.props;
+const search = [t.id, t.title.ko, t.title.en, t.summary.ko, t.summary.en, t.question.ko, t.question.en, ...t.tags].join(' ').toLowerCase();
+---
+
+<li class="card" data-status={t.status} data-category={t.category} data-search={search}>
+  <a href={withBase(topicPage(t.slug))} class="card-link panel">
+    <div class="top">
+      <span class="num">{t.id.slice(4)}</span>
+      <span class={statusBadgeClass(t.status)}>{t.status}</span>
+    </div>
+    <h3>{t.title.ko}</h3>
+    <p class="en" lang="en">
+      {t.title.en}
+    </p>
+    <p class="q">{t.question.ko}</p>
+    <p class="meta small">
+      <span>{CATEGORY[t.category]?.ko}</span> · <span>{t.format.ko}</span> · <span class="num">v{t.content_version}</span> · 수정{' '}
+      <time datetime={t.updated_at}>{t.updated_at}</time>
+    </p>
+    <p class="tags">
+      {t.tags.map((g) => (
+        <span class="tag">{g}</span>
+      ))}
+    </p>
+    <p class="status-note small muted">{STATUS[t.status]?.definition.ko}</p>
+  </a>
+</li>
+
+<style>
+  .card {
+    list-style: none;
+  }
+  .card-link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 22px;
+    color: var(--text);
+    text-decoration: none;
+    transition:
+      border-color 200ms,
+      transform 200ms var(--ease);
+  }
+  .card-link:hover {
+    border-color: var(--text-3);
+    transform: translateY(-2px);
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.8rem;
+  }
+  .num {
+    font-family: var(--font-mono);
+    color: var(--text-3);
+    font-weight: 700;
+  }
+  h3 {
+    margin-bottom: 0.15rem;
+  }
+  .en {
+    color: var(--text-3);
+    font-size: 0.9rem;
+    margin-bottom: 0.8rem;
+  }
+  .q {
+    color: var(--text-2);
+  }
+  .meta {
+    color: var(--text-3);
+    margin-top: auto;
+    margin-bottom: 0.5rem;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 0.5rem;
+  }
+  .status-note {
+    margin: 0;
+  }
+</style>

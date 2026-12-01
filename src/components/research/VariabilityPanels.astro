@@ -1,0 +1,112 @@
+---
+/** Scene 02: same axes, same n, same noise draws; points appear in sample order (CSS only). */
+import Scatter from '../charts/Scatter';
+import { defaultArtifacts } from '../../lib/simulation/artifacts';
+import { paddedExtent } from '../../lib/charts/scales';
+import { fmt, sig } from '../../lib/format';
+
+const d = defaultArtifacts();
+const L = d.learning;
+const p = d.params.learning;
+const xDom = paddedExtent([...L.data.old.x, ...L.data.new.x], 0.06);
+const yDom = paddedExtent([...L.data.old.y, ...L.data.new.y], 0.08);
+const fit = (m: typeof L.old) => ({
+  intercept: m.fit.intercept as number,
+  slope: m.fit.slope as number,
+  xMin: m.fit.xMin as number,
+  xMax: m.fit.xMax as number,
+});
+---
+
+<div class="twin seq-reveal" data-reveal>
+  <figure class="chart-card">
+    <figcaption class="chart-cap">
+      <span class="key key-s1 key-circle" aria-hidden="true"></span> 넓은 산포 · s = {p.sOld}
+    </figcaption>
+    <Scatter
+      id="var-old"
+      title={`넓은 입력 산포의 합성 관측 (n = ${p.n}, s = ${p.sOld})`}
+      desc={`seed ${p.seed}. 기울기 추정 ${fmt(L.old.fit.slope, 3)}, oracle SE ${fmt(L.old.oracle.se, 4)}.`}
+      x={L.data.old.x}
+      y={L.data.old.y}
+      xDomain={xDom}
+      yDomain={yDom}
+      shape="circle"
+      series="s1"
+      fit={fit(L.old)}
+      sequential
+      hover={false}
+    />
+  </figure>
+  <figure class="chart-card">
+    <figcaption class="chart-cap">
+      <span class="key key-s2 key-triangle" aria-hidden="true"></span> 좁은 산포 · s = {p.sNew}
+    </figcaption>
+    <Scatter
+      id="var-new"
+      title={`좁은 입력 산포의 합성 관측 (n = ${p.n}, s = ${p.sNew})`}
+      desc={`seed ${p.seed}. 기울기 추정 ${fmt(L.new.fit.slope, 3)}, oracle SE ${fmt(L.new.oracle.se, 4)}.`}
+      x={L.data.new.x}
+      y={L.data.new.y}
+      xDomain={xDom}
+      yDomain={yDom}
+      shape="triangle"
+      series="s2"
+      fit={fit(L.new)}
+      sequential
+      hover={false}
+    />
+  </figure>
+</div>
+<div class="table-scroll">
+  <table class="data">
+    <caption>Scene 02 데이터 표시 조건 · 합성 데이터(synthetic), 무차원 단위, 같은 축 범위, 같은 z와 잡음 e</caption>
+    <thead>
+      <tr>
+        <th scope="col">조건</th>
+        <th scope="col" class="r">
+          표본 수 n
+        </th>
+        <th scope="col" class="r">
+          입력 산포 s
+        </th>
+        <th scope="col" class="r">
+          관측 잡음 σ
+        </th>
+        <th scope="col" class="r">
+          β̂
+        </th>
+        <th scope="col" class="r">
+          oracle SE
+        </th>
+        <th scope="col" class="r">
+          Sxx
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">넓은 산포 (원)</th>
+        <td class="r num">{p.n}</td>
+        <td class="r num">{p.sOld}</td>
+        <td class="r num">{p.sigma}</td>
+        <td class="r num">{fmt(L.old.fit.slope, 3)}</td>
+        <td class="r num">{fmt(L.old.oracle.se, 4)}</td>
+        <td class="r num">{fmt(L.old.fit.sxx, 2)}</td>
+      </tr>
+      <tr>
+        <th scope="row">좁은 산포 (삼각형)</th>
+        <td class="r num">{p.n}</td>
+        <td class="r num">{p.sNew}</td>
+        <td class="r num">{p.sigma}</td>
+        <td class="r num">{fmt(L.new.fit.slope, 3)}</td>
+        <td class="r num">{fmt(L.new.oracle.se, 4)}</td>
+        <td class="r num">{fmt(L.new.fit.sxx, 2)}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p class="small muted">
+  Sxx 비율 = {sig(L.comparison.informationRatio, 4)}, oracle SE 비율 = {sig(L.comparison.seRatio, 4)} — 고정된 데이터(seed {p.seed})에서 계산한 값이며, 점이
+  나타나는 애니메이션과 무관합니다.
+</p>

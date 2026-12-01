@@ -1,0 +1,126 @@
+---
+import { SITE } from '../config/site';
+import { withBase } from '../lib/paths';
+---
+
+<footer class="site-footer">
+  <div class="container foot">
+    <div class="foot-brand">
+      <p class="name">
+        <b>HUMAN × AI × REALITY</b>
+      </p>
+      <p class="muted small" lang="en">
+        {SITE.slogan.en}
+      </p>
+      <p class="muted small">
+        콘텐츠 버전 <span class="num">{SITE.contentVersion}</span> · 스키마 <span class="num">{SITE.schemaVersion}</span> · 추적·쿠키 없음 (표시 설정만
+        브라우저에 저장)
+      </p>
+    </div>
+    <nav class="foot-links" aria-label="바닥글 · Footer">
+      <div>
+        <h2 class="foot-h">Project</h2>
+        <ul>
+          <li>
+            <a href={SITE.repository.url}>GitHub repository</a>
+          </li>
+          <li>
+            <a href={SITE.repository.changelogUrl}>Changelog</a>
+          </li>
+          <li>
+            <a href={SITE.repository.issuesUrl}>오류 보고 · Report an error</a>
+          </li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="foot-h">Machine-readable</h2>
+        <ul>
+          <li>
+            <a href={withBase('llms.txt')}>llms.txt</a>
+          </li>
+          <li>
+            <a href={withBase('knowledge/index.json')}>knowledge/index.json</a>
+          </li>
+          <li>
+            <a href={withBase('knowledge/topics/01-learning-paradox.md')}>Research 01 (Markdown)</a>
+          </li>
+          <li>
+            <a href={withBase('rss.xml')}>RSS</a> · <a href={withBase('sitemap.xml')}>Sitemap</a>
+          </li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="foot-h">License</h2>
+        <ul>
+          <li>
+            Code: <a href={SITE.licenses.code.url}>MIT</a>
+          </li>
+          <li>
+            Text &amp; synthetic data: <a href={SITE.licenses.content.url}>CC BY 4.0</a>
+          </li>
+          <li>
+            <a href={withBase('method/#license')}>라이선스 정책</a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--line-soft);
+    background: var(--bg-2);
+    padding-block: 48px 56px;
+    margin-top: 40px;
+  }
+  .foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr);
+    gap: 32px;
+  }
+  .name {
+    letter-spacing: 0.12em;
+    font-size: 0.85rem;
+    margin-bottom: 0.4rem;
+  }
+  .foot-links {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .foot-h {
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    font-family: var(--font-mono);
+    font-weight: 600;
+    margin-bottom: 0.6rem;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.9rem;
+  }
+  li {
+    margin: 0.3rem 0;
+  }
+  a {
+    color: var(--text-2);
+  }
+  a:hover {
+    color: var(--text);
+  }
+  @media (max-width: 860px) {
+    .foot {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 560px) {
+    .foot-links {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

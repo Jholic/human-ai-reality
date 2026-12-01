@@ -1,0 +1,215 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import { STATUS, CLAIM_KIND, EPISTEMIC, EVIDENCE_TYPE } from '../lib/labels';
+import { KIND_RULES } from '../lib/knowledge/schemas';
+import { withBase } from '../lib/paths';
+
+const dicts = [
+  { id: 'status', title: '연구 상태 · Topic status', d: STATUS },
+  { id: 'kind', title: '주장 종류 · Claim kind', d: CLAIM_KIND },
+  { id: 'epistemic', title: '인식론적 상태 · Epistemic status', d: EPISTEMIC },
+  { id: 'evidence', title: '근거 종류 · Evidence type', d: EVIDENCE_TYPE },
+];
+---
+
+<BaseLayout
+  title="Method · 방법"
+  description="HAR의 기록·검증·정정 방법, 상태 정의, 인용과 라이선스 정책, 공개 게이트와 크롤러 정책."
+  path="method/"
+  current="method/"
+>
+  <section class="section-tight">
+    <div class="container">
+      <header class="readable">
+        <span class="eyebrow">Method</span>
+        <h1>기록하고, 검증하고, 정정하는 방법</h1>
+        <p class="lede">
+          이 아카이브의 가치는 화려한 화면이 아니라 추적 가능한 근거에 있습니다. 아래 규칙은 빌드 단계에서 자동으로 검사되며, 위반하면 사이트가 배포되지
+          않습니다.
+        </p>
+      </header>
+
+      <nav class="toc-inline small" aria-label="이 페이지 목차">
+        <a href="#loop">기록 순서</a> · <a href="#labels">상태 사전</a> · <a href="#rules">검증 규칙</a> · <a href="#corrections">정정</a> ·{' '}
+        <a href="#citation">인용</a> · <a href="#license">라이선스</a> ·<a href="#publication">공개 게이트</a> · <a href="#crawlers">크롤러</a> ·{' '}
+        <a href="#metrics">지표</a>
+      </nav>
+
+      <div class="readable">
+        <h2 id="loop">기록 순서</h2>
+        <ol>
+          <li>
+            <b>문제와 가설</b>을 날짜와 함께 기록합니다.
+          </li>
+          <li>
+            <b>AI의 제안과 반론</b>은 요약하거나, 공개 승인된 원문만 인용합니다. 원문이 없으면 인용문을 만들지 않습니다.
+          </li>
+          <li>
+            실행 전에 <b>성공·실패 기준과 선택한 Action</b>을 남기고, Git 커밋으로 시점을 고정합니다.
+          </li>
+          <li>
+            <b>실행 여부, 관측 기간, 결과, 비용과 시간</b>을 사실대로 추가합니다. 모르는 값은 null로 둡니다.
+          </li>
+          <li>
+            가설의 <b>수정·반례·실패</b>를 주장(claim)과 연결합니다.
+          </li>
+          <li>
+            <b>공개 안전성 검토</b> 뒤 커밋·배포합니다. 수정은 이전 기록과 연결합니다.
+          </li>
+        </ol>
+      </div>
+
+      <h2 id="labels">상태 사전 · Labels</h2>
+      <div class="dicts">
+        {dicts.map((x) => (
+          <div class="table-scroll" id={`dict-${x.id}`}>
+            <table class="data">
+              <caption>{x.title}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">값 value</th>
+                  <th scope="col">이름</th>
+                  <th scope="col">정의</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.entries(x.d).map(([k, v]) => (
+                  <tr>
+                    <td>
+                      <code>{k}</code>
+                    </td>
+                    <td>{v.label.ko}</td>
+                    <td>
+                      {v.definition.ko}
+                      <br />
+                      <span class="small muted" lang="en">
+                        {v.definition.en}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ))}
+      </div>
+
+      <div class="readable">
+        <h2 id="rules">자동 검증 규칙</h2>
+        <p>
+          빌드(<code>npm run build</code>)와 CI는 다음 중 하나라도 발견되면 실패합니다.
+        </p>
+        <ul>
+          <li>중복 ID, 존재하지 않는 주제·근거·출처·사건을 가리키는 참조</li>
+          <li>스키마에 없는 필드(비공개 필드 유입 방지), 공개 데이터의 금지 키(email, token, password 등), private 가시성 레코드</li>
+          <li>잘못된 상태 값, 잘못된 날짜, 미래 날짜, ko 문자열에 한글 없음·en 문자열에 한글 포함</li>
+          <li>주장 종류와 근거 종류의 불일치: 아래 표의 규칙</li>
+          <li>현재 상태를 기록한 상태 변경 사건(event)이 없음, 계획 주제에 결과성 주장이나 근거가 있음</li>
+          <li>https 링크나 DOI가 없는 출처, 배포 파일의 깨진 내부 링크, SHA-256 불일치, NaN/Infinity, 자리표시자 문자열</li>
+        </ul>
+        <div class="table-scroll">
+          <table class="data">
+            <caption>주장 종류별 허용 상태와 필요한 근거</caption>
+            <thead>
+              <tr>
+                <th scope="col">kind</th>
+                <th scope="col">허용 epistemic_status</th>
+                <th scope="col">필요 근거</th>
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(KIND_RULES).map(([k, r]) => (
+                <tr>
+                  <td>
+                    <code>{k}</code>
+                  </td>
+                  <td>{r.epistemic.join(', ')}</td>
+                  <td>{r.requiresEvidence ? r.requiresEvidence.join(' 또는 ') : '없음'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="small muted">합성 데이터나 수식 유도만으로 실제 관측(empirical-observation)을 뒷받침하거나 independently-verified로 표시할 수 없습니다.</p>
+
+        <h2 id="corrections">정정 정책</h2>
+        <p>
+          오류는 지우지 않고 정정 기록(<code>correction</code> 사건, <code>supersedes</code> 필드)으로 잇습니다. 정정에는 수정일, 이유, 이전 버전 링크(Git
+          커밋)가 들어갑니다. 실험 전 예측은 커밋이나 릴리스로 고정하고, 사후 변경은 덧붙이기만 합니다. 단, 공개해서는 안 되는 자료를 지워야 하는 경우에는 기록
+          보존보다 안전을 우선하며, 민감한 내용을 변경 로그에 다시 쓰지 않습니다.
+        </p>
+        <p>
+          오류 보고: <a href={SITE.repository.issuesUrl}>GitHub Issues</a> · 변경 이력: <a href={SITE.repository.changelogUrl}>CHANGELOG.md</a>
+        </p>
+
+        <h2 id="citation">인용 방법</h2>
+        <p>주장 단위로 인용해 주세요. 주장 ID와 버전, 안정적인 앵커 URL을 함께 씁니다.</p>
+        <pre tabindex="0">HAR-01-C003 (v1.0.0, derived-under-assumptions). {SITE.baseUrl}research/01-learning-paradox/#claim-har-01-c003</pre>
+        <p>개인 연구에 임의의 DOI를 부여하지 않습니다. DOI는 실제로 등록된 외부 문헌에만 표시합니다.</p>
+
+        <h2 id="license">라이선스 정책</h2>
+        <ul>
+          <li>
+            자체 코드: <a href={SITE.licenses.code.url}>MIT</a> (<code>LICENSE</code>)
+          </li>
+          <li>
+            자체 글과 합성 데이터: <a href={SITE.licenses.content.url}>CC BY 4.0</a> (<code>CONTENT_LICENSE</code>) — 출처를 밝히면 재사용할 수 있습니다.
+          </li>
+          <li>외부 문헌, 제3자 자료, 공동 저작물에는 자동으로 적용되지 않습니다. 외부 자료는 복제하지 않고 요약과 링크만 둡니다.</li>
+          <li>
+            결정 기록: 소유자 결정 2026-12-01 (<a href={withBase('timeline/#dec-0001')}>DEC-0001</a>).
+          </li>
+        </ul>
+
+        <h2 id="publication">공개 게이트</h2>
+        <p>다음은 저장소, 사이트, 커밋 이력, 배포 로그, Actions 산출물 어디에도 들어가지 않습니다.</p>
+        <ul>
+          <li>사내 데이터, 내부 장비명과 공정값, 내부 보고서, 직무발명이나 공개 승인 전 연구 내용</li>
+          <li>실제 고객명·메일 주소·대화 원문, 가족 신상, 계좌, API 키, 인증 정보</li>
+        </ul>
+        <p>
+          익명화만으로 기밀 문제가 해결되지 않습니다. 실제 현장 관측은 조직의 공개 승인과 근거 검토를 거친 경우에만 추가합니다. 확인되지 않은 실제 데이터는
+          예시로도 쓰지 않으며, 데이터의 빈칸을 AI가 창작하지 않습니다.
+        </p>
+
+        <h2 id="crawlers">검색·AI 크롤러 정책</h2>
+        <p>{SITE.crawlerPolicy.note.ko}</p>
+        <p>
+          GitHub 프로젝트 사이트(<code>https://OWNER.github.io/REPO/</code>)에서는 <code>/REPO/robots.txt</code>가 도메인 루트의 robots 정책을 대신할 수
+          없습니다. 현재 소유자 계정에는 루트 사용자 사이트가 없어 루트 robots.txt가 존재하지 않으며, 이는 모든 크롤러 허용과 같습니다. 검색 노출, AI 답변 인용,
+          학습 포함은 보장되지 않습니다. 목표는 발견 가능성과 정확한 파싱, 인용, 재현 가능성을 높이는 것입니다. <code>llms.txt</code>는 자발적 제안 형식이며
+          공식 보장 수단이 아닙니다.
+        </p>
+
+        <h2 id="metrics">지표 정책</h2>
+        <p>
+          방문자 수, 인용 수, 성공률 같은 수치를 꾸며 넣지 않습니다. 추적 스크립트와 쿠키를 쓰지 않습니다(테마·모션·읽기 모드 설정만 브라우저 localStorage에
+          저장). 장기 지표는 근거가 연결된 주장의 비율, 사전 정의한 실험의 완료율, 실제 Action 기록 수, 관측이 끝난 결과의 비율, 실패 사례 기록률, 정정까지 걸린
+          시간처럼 저장소에서 직접 셀 수 있는 것만 씁니다.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .toc-inline {
+    margin: 1.5rem 0 1rem;
+    color: var(--text-3);
+  }
+  h2 {
+    margin-top: 2.6rem;
+    scroll-margin-top: calc(var(--header-h) + 16px);
+  }
+  .dicts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+  @media (max-width: 900px) {
+    .dicts {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

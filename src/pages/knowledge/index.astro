@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../lib/paths';
+---
+
+<BaseLayout title="Knowledge files" description="HAR 기계용 지식 파일 디렉터리 안내." path="knowledge/">
+  <section class="section">
+    <div class="container readable">
+      <span class="eyebrow">/knowledge/</span>
+      <h1>기계용 지식 파일</h1>
+      <p class="lede">이 디렉터리의 파일은 빌드 시 생성되는 정적 파일입니다. 서버 API가 아닙니다.</p>
+      <ul>
+        <li>
+          <a href={withBase('knowledge/index.json')}>index.json</a> — manifest (주제, 경로, 크기, SHA-256)
+        </li>
+        <li>
+          <a href={withBase('llms.txt')}>llms.txt</a> — 짧은 안내
+        </li>
+        <li>
+          <a href={withBase('for-ai/')}>For AI</a> — 사람이 읽는 설명서
+        </li>
+        <li>
+          <a href={withBase('knowledge/experiments/01/')}>experiments/01/</a> — 합성 데이터와 재현 안내
+        </li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

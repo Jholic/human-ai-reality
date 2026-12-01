@@ -1,0 +1,129 @@
+---
+import { withBase } from '../../lib/paths';
+import { SITE } from '../../config/site';
+import KnowledgeLoop from './KnowledgeLoop.astro';
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <canvas class="hero-canvas deco" aria-hidden="true" data-particles></canvas>
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow" lang="en">
+        {SITE.subtitle.en}
+      </span>
+      <h1 id="hero-title" lang="en">
+        HUMAN{' '}
+        <span class="x" aria-hidden="true">
+          ×
+        </span>
+        <span class="sr-only">times</span> AI{' '}
+        <span class="x" aria-hidden="true">
+          ×
+        </span>
+        <span class="sr-only">times</span> REALITY
+      </h1>
+      <p class="slogan">
+        생각만으로 끝내지 않는다.
+        <br />
+        실행하고, 관측하고, 공유한다.
+      </p>
+      <p class="desc">{SITE.description.ko}</p>
+      <p class="desc en" lang="en">
+        {SITE.slogan.en}
+      </p>
+      <div class="cta">
+        <a class="btn btn-primary" href={withBase('research/01-learning-paradox/')}>
+          첫 번째 연구 탐험 <span aria-hidden="true">→</span>
+        </a>
+        <a class="btn" href={withBase('for-ai/')}>
+          AI용 지식 인덱스
+        </a>
+      </div>
+    </div>
+    <div class="hero-figure">
+      <KnowledgeLoop />
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startParticles } from '../../scripts/particles';
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-particles]');
+  if (canvas) startParticles(canvas);
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    min-height: min(92vh, 860px);
+    display: flex;
+    align-items: center;
+    padding-block: clamp(48px, 8vw, 96px);
+    background:
+      radial-gradient(1200px 600px at 85% 10%, color-mix(in srgb, var(--ai) 9%, transparent), transparent 60%),
+      radial-gradient(900px 500px at 0% 100%, color-mix(in srgb, var(--human) 6%, transparent), transparent 60%);
+  }
+  .hero-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.85;
+  }
+  .hero-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 64px);
+    align-items: center;
+  }
+  h1 {
+    font-size: clamp(2.3rem, 1rem + 5.2vw, 5rem);
+    font-weight: 800;
+    line-height: 1.02;
+    margin-bottom: 1.4rem;
+    letter-spacing: -0.04em;
+  }
+  .x {
+    color: var(--text-3);
+    font-weight: 300;
+  }
+  .slogan {
+    font-size: clamp(1.25rem, 1rem + 1vw, 1.7rem);
+    font-weight: 700;
+    line-height: 1.45;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.2rem;
+  }
+  .desc {
+    color: var(--text-2);
+    max-width: 56ch;
+  }
+  .desc.en {
+    font-size: 0.95rem;
+    color: var(--text-3);
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.8rem;
+  }
+  .hero-figure {
+    position: relative;
+  }
+  @media (max-width: 900px) {
+    .hero {
+      min-height: auto;
+    }
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+    .hero-figure {
+      max-width: 520px;
+      margin-inline: auto;
+      width: 100%;
+    }
+  }
+</style>

@@ -1,0 +1,18 @@
+# Changelog
+
+All notable changes to content and code. Corrections to published claims are also recorded as
+`correction` events in `src/data/events.jsonl` (append-only).
+
+## [0.1.0] — 2026-12-01
+
+First public release.
+
+### Added
+- Astro 7 static site with base-aware routing for GitHub Pages (`/human-ai-reality/`).
+- Landing page: knowledge loop, manifesto, knowledge atlas (10 real topics, editorial relations only), featured research, archive feed of real events, Human/AI surfaces.
+- Research 01 — *The Learning Paradox of Better Machines*: seven scenes, interactive learning lab (Scene 03), sample-cost lab (Scene 04) and transfer lab (Scene 05), all computed from one simulation module; static build-time results for readers without JavaScript.
+- Topics 02–10 registered with status `planned` (question and recording plan only; no results).
+- Knowledge surface: `llms.txt`, `knowledge/index.json` (with SHA-256 of every machine file), `graph.json`, per-topic Markdown/JSON, `claims.jsonl`, `evidence.json`, `sources.json`, `events.jsonl`, decision/action/outcome records, JSON Schemas, sitemap, RSS, JSON-LD.
+- Synthetic data and reproduction: `npm run reproduce:01`, independent Python re-implementation (`scripts/reproduce_01.py`).
+- Validation: Zod schemas, reference/kind/status/privacy checks, unit tests, Playwright E2E with axe, `verify:dist`.
+- Licenses: MIT (code), CC BY 4.0 (original text and synthetic data).

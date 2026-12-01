@@ -1,0 +1,429 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Ledger from '../../components/research/Ledger.astro';
+import { loadKnowledge } from '../../lib/knowledge/validate';
+import { STATUS, CATEGORY, EVIDENCE_TYPE, statusBadgeClass } from '../../lib/labels';
+import { SITE } from '../../config/site';
+import { absoluteUrl, withBase, topicMarkdown, topicJson, topicPage } from '../../lib/paths';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('topics');
+  return entries.map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const kb = loadKnowledge();
+const t = kb.topics.find((x) => x.id === entry.data.id)!;
+const { Content, headings } = await render(entry);
+const evidence = kb.evidence.filter((e) => e.topic_id === t.id);
+const evidenceTypes = [...new Set(evidence.map((e) => e.type))];
+const author = t.authors.map((a) => kb.authors.find((x) => x.id === a)?.display_name ?? a).join(', ');
+const isPlanned = t.status === 'planned';
+const isDemo = t.status === 'interactive-demo';
+const related = t.related_topic_ids.map((id) => kb.topics.find((x) => x.id === id)!).filter(Boolean);
+const toc = [
+  ...headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text })),
+  { slug: 'claims', text: '주장 · Claims' },
+  { slug: 'evidence', text: '근거 · Evidence' },
+  { slug: 'sources', text: '출처 · Sources' },
+  { slug: 'limitations', text: '한계 · Limitations' },
+  { slug: 'cite', text: '인용 · Cite' },
+  { slug: 'history', text: '기록 · History' },
+];
+
+const url = absoluteUrl(topicPage(t.slug));
+const jsonLd: unknown[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE.name, item: SITE.baseUrl },
+      { '@type': 'ListItem', position: 2, name: 'Research', item: absoluteUrl('research/') },
+      { '@type': 'ListItem', position: 3, name: t.title.en, item: url },
+    ],
+  },
+];
+if (isPlanned) {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: `${t.title.ko} (${t.title.en})`,
+    url,
+    description: `Planned topic: ${t.question.en} No results have been published.`,
+    inLanguage: 'ko',
+    datePublished: t.published_at,
+    dateModified: t.updated_at,
+  });
+} else {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: t.title.en,
+    alternativeHeadline: t.title.ko,
+    url,
+    mainEntityOfPage: url,
+    description: t.summary.en,
+    inLanguage: 'ko',
+    author: { '@type': 'Person', name: author },
+    datePublished: t.published_at,
+    dateModified: t.updated_at,
+    license: SITE.licenses.content.url,
+    isAccessibleForFree: true,
+    creativeWorkStatus: `${t.status}; ${t.evidence_scope}; not peer reviewed`,
+    version: t.content_version,
+    keywords: t.tags.join(', '),
+  });
+}
+if (t.id === 'HAR-01') {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    name: 'HAR-01 synthetic learning-paradox dataset (seed 42)',
+    description:
+      'Synthetic observations from an explanatory independent linear model (y = a + beta·x + noise, x = s·z) for two virtual machines that differ only in input spread (s = 1 and s = 0.2), plus Monte Carlo results for slope transfer methods. Generated with mulberry32 and Box–Muller from documented seeds. Not measurements of any real machine or process.',
+    url: absoluteUrl('knowledge/experiments/01/'),
+    license: SITE.licenses.content.url,
+    isAccessibleForFree: true,
+    creator: { '@type': 'Person', name: author },
+    datePublished: t.published_at,
+    version: '1.0.0',
+    measurementTechnique: 'Computer simulation (synthetic data)',
+    keywords: ['synthetic data', 'system identification', 'Fisher information', 'excitation'],
+    distribution: [
+      { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: absoluteUrl('knowledge/experiments/01/default-data.csv') },
+      { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: absoluteUrl('knowledge/experiments/01/default-results.json') },
+      { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: absoluteUrl('knowledge/experiments/01/transfer-sweep.csv') },
+    ],
+  });
+}
+const alternates = [
+  { type: 'text/markdown', href: withBase(topicMarkdown(t.slug)), title: `${t.id} Markdown` },
+  { type: 'application/json', href: withBase(topicJson(t.slug)), title: `${t.id} JSON` },
+];
+---
+
+<BaseLayout
+  title={`${t.title.ko} · ${t.id}`}
+  description={t.summary.ko}
+  path={topicPage(t.slug)}
+  current="research/"
+  jsonLd={jsonLd}
+  alternates={alternates}
+  ogType="article"
+>
+  <article class="topic" data-topic={t.id}>
+    <header class="topic-hero">
+      <div class="container">
+        <nav class="crumbs small" aria-label="경로 · Breadcrumb">
+          <a href={withBase('')}>Home</a> <span aria-hidden="true">/</span> <a href={withBase('research/')}>Research</a> <span aria-hidden="true">/</span>
+          <span aria-current="page">{t.id}</span>
+        </nav>
+        <p class="badges">
+          {isDemo ? (
+            <>
+              <span class="badge badge-demo">Interactive demo</span>
+              <span class="badge badge-synthetic">Synthetic data</span>
+              <span class="badge badge-warn">Not peer reviewed</span>
+            </>
+          ) : (
+            <span class={statusBadgeClass(t.status)}>{t.status}</span>
+          )}
+        </p>
+        <h1>{t.title.ko}</h1>
+        <p class="title-en" lang="en">
+          {t.title.en}
+        </p>
+        {isPlanned ? (
+          <p class="callout">
+            <strong>계획 단계 주제입니다.</strong> 이 페이지에는 질문과 기록 계획만 있습니다. 데이터, 실행 기록, 결과는 아직 없으며 미리 채워 넣지 않습니다.
+            <br />
+            <span lang="en" class="small muted">
+              Planned topic: question and recording plan only. No data, actions or results yet.
+            </span>
+          </p>
+        ) : (
+          <p class="lede">{t.summary.ko}</p>
+        )}
+        <dl class="meta">
+          <div>
+            <dt>상태 Status</dt>
+            <dd>
+              <span class={statusBadgeClass(t.status)}>{t.status}</span> <span class="small muted">{STATUS[t.status]?.label.ko}</span>
+            </dd>
+          </div>
+          <div>
+            <dt>핵심 질문</dt>
+            <dd>{t.question.ko}</dd>
+          </div>
+          <div>
+            <dt>근거 종류 Evidence</dt>
+            <dd>
+              {evidenceTypes.length ? evidenceTypes.map((e) => EVIDENCE_TYPE[e]?.label.ko).join(', ') : '없음 (none yet)'}{' '}
+              <span class="small muted">· {t.evidence_scope}</span>
+            </dd>
+          </div>
+          <div>
+            <dt>작성 Author</dt>
+            <dd>
+              {author}
+              {t.ai_assistance && <span class="small muted"> · AI 지원: {t.ai_assistance.roles.join(', ')}</span>}
+            </dd>
+          </div>
+          <div>
+            <dt>최종 수정</dt>
+            <dd>
+              <time datetime={t.updated_at}>{t.updated_at}</time> · v<span class="num">{t.content_version}</span>
+            </dd>
+          </div>
+          <div>
+            <dt>분야 · 형태</dt>
+            <dd>
+              {CATEGORY[t.category]?.ko} · {t.format.ko}
+            </dd>
+          </div>
+        </dl>
+        <p class="actions">
+          <a class="btn btn-sm" href={withBase(topicMarkdown(t.slug))}>
+            Read as Markdown
+          </a>
+          <a class="btn btn-sm" href={withBase(topicJson(t.slug))}>
+            JSON
+          </a>
+          <a class="btn btn-sm" href="#cite">
+            Cite
+          </a>
+          {t.id === 'HAR-01' && (
+            <a class="btn btn-sm" href={withBase('knowledge/experiments/01/')}>
+              Reproduce this experiment
+            </a>
+          )}
+        </p>
+        {t.ai_assistance && <p class="small muted disclosure-note">{t.ai_assistance.disclosure.ko}</p>}
+      </div>
+    </header>
+
+    <div class="container topic-layout">
+      <aside class="toc-rail" aria-label="목차 · Contents">
+        <details class="toc" open data-toc>
+          <summary>목차 · Contents</summary>
+          <ol>
+            {toc.map((h) => (
+              <li>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ol>
+        </details>
+      </aside>
+      <div class="topic-main">
+        <section class="tldr panel panel-pad" aria-labelledby="tldr-h">
+          <h2 id="tldr-h" class="tldr-h">
+            TL;DR
+          </h2>
+          <p>{t.summary.ko}</p>
+          <p lang="en" class="muted small">
+            {t.tldr_en}
+          </p>
+        </section>
+        <div class="prose">
+          <Content />
+        </div>
+        {related.length > 0 && (
+          <aside class="related panel panel-pad" aria-labelledby="related-h">
+            <h2 id="related-h" class="small-h">
+              관련 주제 (편집적 관련성)
+            </h2>
+            <ul>
+              {related.map((r) => {
+                const rel = kb.relations.find((x) => (x.from === t.id && x.to === r.id) || (x.to === t.id && x.from === r.id));
+                return (
+                  <li>
+                    <a href={withBase(topicPage(r.slug))}>
+                      {r.id} {r.title.ko}
+                    </a>{' '}
+                    <span class="badge">{r.status}</span>
+                    <br />
+                    <span class="small muted">
+                      {rel?.relation}: {rel?.rationale.ko} — 인과 관계가 아니라 편집자가 정한 관련성입니다.
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </aside>
+        )}
+        <Ledger topic={t} />
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<script>
+  // Collapse the table of contents on small screens (open by default for no-JS readers).
+  const toc = document.querySelector<HTMLDetailsElement>('[data-toc]');
+  if (toc && window.matchMedia('(max-width: 1099px)').matches) toc.open = false;
+  toc?.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a') && window.matchMedia('(max-width: 1099px)').matches) toc.open = false;
+  });
+</script>
+
+<style>
+  .topic-hero {
+    padding-block: clamp(32px, 6vw, 72px) 24px;
+    background: radial-gradient(900px 400px at 90% 0%, color-mix(in srgb, var(--reality) 8%, transparent), transparent 60%);
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .crumbs {
+    color: var(--text-3);
+    margin-bottom: 1.2rem;
+  }
+  .crumbs a {
+    color: var(--text-2);
+  }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  h1 {
+    max-width: 22ch;
+    margin-bottom: 0.3rem;
+  }
+  .title-en {
+    font-size: clamp(1.05rem, 1rem + 0.5vw, 1.35rem);
+    color: var(--text-2);
+    margin-bottom: 1.2rem;
+  }
+  .lede {
+    max-width: 70ch;
+  }
+  .meta {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 24px;
+    margin: 1.5rem 0;
+    font-size: 0.92rem;
+  }
+  .meta dt {
+    color: var(--text-3);
+    font-size: 0.78rem;
+    font-family: var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .meta dd {
+    margin: 0.15rem 0 0;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .disclosure-note {
+    max-width: 80ch;
+  }
+  .topic-layout {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 40px;
+    padding-top: 32px;
+  }
+  .toc-rail {
+    position: relative;
+  }
+  .toc {
+    position: sticky;
+    top: calc(var(--header-h) + 16px);
+    font-size: 0.86rem;
+    max-height: calc(100vh - var(--header-h) - 32px);
+    overflow: auto;
+  }
+  .toc summary {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    cursor: pointer;
+    min-height: 32px;
+  }
+  .toc ol {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 0;
+    border-left: 1px solid var(--line);
+  }
+  .toc li a {
+    display: block;
+    padding: 0.3rem 0 0.3rem 0.8rem;
+    color: var(--text-2);
+    text-decoration: none;
+    line-height: 1.4;
+  }
+  .toc li a:hover {
+    color: var(--text);
+  }
+  .topic-main {
+    min-width: 0;
+  }
+  .tldr {
+    margin-bottom: 2rem;
+  }
+  .tldr-h {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    color: var(--text-3);
+  }
+  .prose :global(h2) {
+    margin-top: 2.4rem;
+    scroll-margin-top: calc(var(--header-h) + 16px);
+  }
+  .prose :global(p),
+  .prose :global(ul),
+  .prose :global(ol),
+  .prose :global(blockquote) {
+    max-width: var(--readw);
+  }
+  .prose :global(blockquote) {
+    margin: 1.2rem 0;
+    padding: 0.6rem 1rem;
+    border-left: 3px solid var(--ai);
+    background: color-mix(in srgb, var(--ai) 6%, var(--panel));
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+  .related {
+    margin-top: 2.5rem;
+  }
+  .related ul {
+    padding-left: 1.1rem;
+  }
+  .small-h {
+    font-size: 1rem;
+  }
+  @media (max-width: 1099px) {
+    .topic-layout {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .toc {
+      position: static;
+      max-height: none;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 0.9rem;
+      background: var(--panel);
+    }
+  }
+  @media (max-width: 760px) {
+    .meta {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 480px) {
+    .meta {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,23 @@
+Content license — HUMAN × AI × REALITY
+
+Original written content and synthetic data in this repository are licensed
+under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+Summary:        https://creativecommons.org/licenses/by/4.0/
+
+Covered:
+  - src/content/topics/** (topic text and frontmatter)
+  - src/data/** (claims, evidence, events, decisions, actions, relations, authors, source notes)
+  - generated knowledge files under /knowledge/ and llms.txt
+  - synthetic datasets and results of experiment HAR-01 (/knowledge/experiments/01/)
+  - docs/** written for this project, public/og/har-og.png
+
+Not covered:
+  - external publications, documentation and websites that are cited or linked
+    (titles and metadata are quoted for identification only)
+  - third-party software in node_modules or bundled runtime code (their own licenses apply)
+
+Attribution: "HUMAN × AI × REALITY (project-editor), <page or file URL>, CC BY 4.0",
+plus the content version or claim version where relevant.
+
+Decision record: chosen by the owner on 2026-12-01 (DEC-0001 in src/data/decisions.jsonl).

@@ -1,0 +1,123 @@
+---
+/** Build-time results of the default settings, shown as static text so they exist without JavaScript. */
+import { defaultArtifacts } from '../../lib/simulation/artifacts';
+import { fmt, fmtInterval, sig, fmtInt, fmtPercent } from '../../lib/format';
+import { requiredSamples } from '../../lib/simulation/sampling';
+import { METHOD_LABELS } from '../../lib/simulation/transfer';
+import { withBase } from '../../lib/paths';
+
+interface Props {
+  part: 'learning' | 'transfer';
+}
+const { part } = Astro.props;
+const d = defaultArtifacts();
+const L = d.learning;
+const p = d.params.learning;
+const T = d.transfer;
+const H = d.transferAtHalf;
+---
+
+{part === 'learning' ? (
+  <div class="table-scroll static-results">
+    <table class="data">
+      <caption>
+        기본 설정의 실제 계산 결과 (빌드 시 생성 · seed {p.seed}, n = {p.n}, a = {p.a}, β = {p.beta}, σ = {p.sigma}, s_old = {p.sOld}, s_new = {p.sNew}) —{' '}
+        <a href={withBase('knowledge/experiments/01/default-results.json')}>JSON</a>
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">양</th>
+          <th scope="col" class="r">
+            구세대
+          </th>
+          <th scope="col" class="r">
+            개선
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">β̂</th>
+          <td class="r num">{fmt(L.old.fit.slope)}</td>
+          <td class="r num">{fmt(L.new.fit.slope)}</td>
+        </tr>
+        <tr>
+          <th scope="row">Sxx</th>
+          <td class="r num">{fmt(L.old.fit.sxx, 3)}</td>
+          <td class="r num">{fmt(L.new.fit.sxx, 3)}</td>
+        </tr>
+        <tr>
+          <th scope="row">I = Sxx/σ²</th>
+          <td class="r num">{fmt(L.old.oracle.information, 2)}</td>
+          <td class="r num">{fmt(L.new.oracle.information, 2)}</td>
+        </tr>
+        <tr>
+          <th scope="row">oracle SE</th>
+          <td class="r num">{fmt(L.old.oracle.se)}</td>
+          <td class="r num">{fmt(L.new.oracle.se)}</td>
+        </tr>
+        <tr>
+          <th scope="row">oracle 95% CI</th>
+          <td class="r num">{fmtInterval(L.old.oracle.ci)}</td>
+          <td class="r num">{fmtInterval(L.new.oracle.ci)}</td>
+        </tr>
+        <tr>
+          <th scope="row">잔차 t 95% CI (df {L.old.fit.df})</th>
+          <td class="r num">{fmtInterval(L.old.fit.ciResidual)}</td>
+          <td class="r num">{fmtInterval(L.new.fit.ciResidual)}</td>
+        </tr>
+        <tr>
+          <th scope="row">MC {d.learningMc.reps}회 oracle coverage</th>
+          <td class="r num">{fmtPercent(d.learningMc.old.oracleCoverage)}</td>
+          <td class="r num">{fmtPercent(d.learningMc.new.oracleCoverage)}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="small muted">
+      상대 정보량 I_new/I_old = <b class="num">{sig(L.comparison.informationRatio, 6)}</b>, oracle SE 비율 = <b class="num">{sig(L.comparison.seRatio, 6)}</b>.
+      같은 기대 정보량에 필요한 표본 ≈ 1 + 119 × 25 = <b class="num">{fmtInt(requiredSamples(p.n, p.sOld, p.sNew))}</b>개.
+    </p>
+  </div>
+) : (
+  <div class="table-scroll static-results">
+    <table class="data">
+      <caption>
+        기본 전이 실험의 실제 계산 결과 (빌드 시 생성 · Monte Carlo {T.mc.reps}회, seed {d.params.transfer.seed}, n_old = n_new = {d.params.transfer.nOld},
+        s_new = {d.params.transfer.sNew}, σ = {d.params.transfer.sigma}) — <a href={withBase('knowledge/experiments/01/transfer-results.json')}>JSON</a>
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">방법</th>
+          <th scope="col" class="r">
+            MSE (δ = 0)
+          </th>
+          <th scope="col" class="r">
+            MSE (δ = 0.5)
+          </th>
+          <th scope="col" class="r">
+            단일 실행 제곱오차 (δ = 0)
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {(['A', 'B', 'C'] as const).map((id) => (
+          <tr>
+            <th scope="row">{METHOD_LABELS[id].ko}</th>
+            <td class="r num">
+              {sig(T.mc.methods[id].mse, 4)} <span class="muted small">± {sig(T.mc.methods[id].mcStandardError, 2)}</span>
+            </td>
+            <td class="r num">
+              {sig(H.mc.methods[id].mse, 4)} <span class="muted small">± {sig(H.mc.methods[id].mcStandardError, 2)}</span>
+            </td>
+            <td class="r num">{sig(T.once.methods[id].squaredError, 3)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="small muted">
+      ± 는 Monte Carlo 표준오차. 결합(C)이 신규 재학습(B)보다 나빠지는 경계: δ ≈ <b class="num">{sig(T.breakEven.negative, 3)}</b> 및{' '}
+      <b class="num">{sig(T.breakEven.positive, 3)}</b>. 단일 실행에서는 B의 제곱오차가 C보다 작았지만, 평균으로는 C가 B보다 약{' '}
+      {sig(T.mc.methods.B.mse / T.mc.methods.C.mse, 3)}배 작습니다.
+    </p>
+  </div>
+)}

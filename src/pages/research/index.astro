@@ -1,0 +1,224 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ResearchCard from '../../components/research/ResearchCard.astro';
+import { loadKnowledge } from '../../lib/knowledge/validate';
+import { STATUS, CATEGORY } from '../../lib/labels';
+import { SITE } from '../../config/site';
+import { absoluteUrl } from '../../lib/paths';
+
+const kb = loadKnowledge();
+const statuses = [...new Set(kb.topics.map((t) => t.status))];
+const categories = [...new Set(kb.topics.map((t) => t.category))];
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE.name, item: SITE.baseUrl },
+      { '@type': 'ListItem', position: 2, name: 'Research', item: absoluteUrl('research/') },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="Research · 연구"
+  description="HAR의 10개 연구 주제: 01은 동작하는 인터랙티브 연구 전시, 02–10은 질문과 기록 계획만 있는 계획 주제."
+  path="research/"
+  current="research/"
+  jsonLd={jsonLd}
+>
+  <section class="section-tight">
+    <div class="container">
+      <header class="readable">
+        <span class="eyebrow">Research</span>
+        <h1>연구 주제</h1>
+        <p class="lede">
+          주제 {kb.topics.length}개. 01은 수식과 합성 데이터로 동작하는 연구 전시이고, 나머지는 질문과 기록 계획만 공개된 <b>planned</b> 상태입니다. 아직 없는
+          결과를 미리 채우지 않습니다.
+        </p>
+      </header>
+
+      <form class="filters panel panel-pad" role="search" aria-label="연구 주제 검색과 필터" data-filters onsubmit="return false">
+        <div class="field grow">
+          <label for="q">검색 · Search</label>
+          <input id="q" name="q" type="search" placeholder="제목, 요약, 태그 (예: transfer, 시장)" autocomplete="off" />
+        </div>
+        <fieldset class="field">
+          <legend>상태 · Status</legend>
+          <div class="chips">
+            <label class="chip">
+              <input type="radio" name="status" value="" checked /> 전체
+            </label>
+            {statuses.map((s) => (
+              <label class="chip">
+                <input type="radio" name="status" value={s} /> {STATUS[s]?.label.ko}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="category">분야 · Category</label>
+          <select id="category" name="category">
+            <option value="">전체 분야</option>
+            {categories.map((c) => (
+              <option value={c}>
+                {CATEGORY[c]?.ko} ({CATEGORY[c]?.en})
+              </option>
+            ))}
+          </select>
+        </div>
+        <p class="count small" aria-live="polite" data-count>
+          주제 {kb.topics.length}개 표시
+        </p>
+      </form>
+
+      <ul class="grid" data-results>
+        {kb.topics.map((t) => (
+          <ResearchCard topic={t} />
+        ))}
+      </ul>
+      <p class="empty panel panel-pad" data-empty hidden>
+        조건에 맞는 주제가 없습니다. 검색어를 지우거나 필터를 ‘전체’로 바꿔 보세요.
+        <button type="button" class="btn btn-sm" data-reset>
+          필터 초기화
+        </button>
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-filters]');
+  if (form) {
+    const cards = [...document.querySelectorAll<HTMLElement>('[data-results] > li')];
+    const count = document.querySelector<HTMLElement>('[data-count]')!;
+    const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+    const params = new URLSearchParams(location.search);
+    const q = form.querySelector<HTMLInputElement>('#q')!;
+    const cat = form.querySelector<HTMLSelectElement>('#category')!;
+    if (params.get('q')) q.value = params.get('q') as string;
+    if (params.get('status')) {
+      const r = form.querySelector<HTMLInputElement>(`input[name=status][value="${CSS.escape(params.get('status') as string)}"]`);
+      if (r) r.checked = true;
+    }
+    if (params.get('category')) cat.value = params.get('category') as string;
+    let t = 0;
+    const apply = () => {
+      const terms = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const status = (form.querySelector<HTMLInputElement>('input[name=status]:checked')?.value ?? '') as string;
+      const category = cat.value;
+      let shown = 0;
+      for (const c of cards) {
+        const ok =
+          (!status || c.dataset['status'] === status) &&
+          (!category || c.dataset['category'] === category) &&
+          terms.every((term) => (c.dataset['search'] ?? '').includes(term));
+        c.hidden = !ok;
+        if (ok) shown++;
+      }
+      empty.hidden = shown !== 0;
+      clearTimeout(t);
+      t = window.setTimeout(() => (count.textContent = `주제 ${shown}개 표시`), 250);
+      const url = new URL(location.href);
+      ['q', 'status', 'category'].forEach((k) => url.searchParams.delete(k));
+      if (q.value.trim()) url.searchParams.set('q', q.value.trim());
+      if (status) url.searchParams.set('status', status);
+      if (category) url.searchParams.set('category', category);
+      history.replaceState(null, '', url);
+    };
+    form.addEventListener('input', apply);
+    form.addEventListener('change', apply);
+    document.querySelector('[data-reset]')?.addEventListener('click', () => {
+      form.reset();
+      apply();
+      q.focus();
+    });
+    apply();
+  }
+</script>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+    align-items: flex-end;
+    margin: 2rem 0 1.5rem;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+  .grow {
+    flex: 1 1 260px;
+  }
+  label,
+  legend {
+    font-size: 0.82rem;
+    color: var(--text-2);
+    font-weight: 600;
+    padding: 0;
+  }
+  input[type='search'],
+  select {
+    min-height: 44px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    padding: 0 0.8rem;
+    width: 100%;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 44px;
+    padding: 0 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    cursor: pointer;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .chip:has(input:checked) {
+    border-color: var(--human);
+    background: color-mix(in srgb, var(--human) 10%, transparent);
+  }
+  .chip:has(input:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .count {
+    margin: 0 0 0.6rem auto;
+    color: var(--text-2);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 16px;
+    padding: 0;
+    margin: 0;
+  }
+  .empty {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .empty[hidden] {
+    display: none;
+  }
+</style>

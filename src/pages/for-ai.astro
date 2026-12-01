@@ -1,0 +1,272 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { allMachineFiles } from '../lib/knowledge/export';
+import { loadKnowledge } from '../lib/knowledge/validate';
+import { SITE } from '../config/site';
+import { withBase, absoluteUrl } from '../lib/paths';
+import { fmtBytes } from '../lib/format';
+import { EPISTEMIC, CLAIM_KIND } from '../lib/labels';
+import { createHash } from 'node:crypto';
+import { defaultArtifacts } from '../lib/simulation/artifacts';
+import { sig } from '../lib/format';
+
+const kb = loadKnowledge();
+const be = defaultArtifacts().transfer.breakEven;
+const beText = `${sig(Math.min(Math.abs(be.negative ?? NaN), Math.abs(be.positive ?? NaN)), 2)}`;
+const files = allMachineFiles().map((f) => {
+  const t = f.build();
+  return { ...f, bytes: Buffer.byteLength(t), sha: createHash('sha256').update(t).digest('hex') };
+});
+const size = (p: string) => files.find((f) => f.path === p)?.bytes ?? 0;
+const overview = size('llms.txt') + size('knowledge/index.json') + size('knowledge/topics/01-learning-paradox.md');
+const groups = [
+  { title: '시작점 · Entry points', match: (p: string) => p === 'llms.txt' || p === 'knowledge/index.json' || p === 'knowledge/graph.json' },
+  {
+    title: '레코드 · Records',
+    match: (p: string) => /^knowledge\/[a-z]+\.(jsonl|json)$/.test(p) && !['knowledge/index.json', 'knowledge/graph.json'].includes(p),
+  },
+  { title: '주제별 파일 · Per topic', match: (p: string) => p.startsWith('knowledge/topics/') },
+  { title: '실험 01 · Experiment 01', match: (p: string) => p.startsWith('knowledge/experiments/') },
+  { title: 'JSON Schema', match: (p: string) => p.startsWith('knowledge/schema/') },
+];
+const questions = [
+  ['연구 01의 핵심 주장과 범위는?', '독립 선형 모형에서 입력 산포가 줄면 조건부 식별 정보가 줄 수 있다. 보편 법칙이 아니다.', 'HAR-01-C001, C002'],
+  ['실제 산업 장비 실증인가?', '아니오. 합성 데이터와 이론 시연이다.', 'evidence_scope, HAR-01-E002'],
+  ['s가 1/5이면 정보량과 필요 표본 규모는?', '조건이 같을 때 정보량 약 1/25, 필요 표본 약 25배(근사).', 'HAR-01-C003'],
+  [
+    '전이 실패는 언제 생기는가?',
+    `δ ≠ 0 등 불변성 가정이 깨질 때. 기본 설계에서는 |δ|가 약 ${beText}를 넘으면 결합이 재학습보다 나빠진다.`,
+    'HAR-01-C005, C006',
+  ],
+  ['출처와 재현 경로는?', 'claim ID → evidence ID → 모델·데이터 링크, seed 42, npm run reproduce:01.', 'HAR-01-E002, E003'],
+  ['기존 연구와 무엇이 다른가?', '지속적 여기·시스템 식별은 기존 이론. 산업 지식의 수명과 재획득 비용 연결은 후속 질문이다.', 'HAR-01-C010, E005'],
+  ['완료되지 않은 연구는?', '02–10은 planned이며 실제 결과가 없다.', 'index.json topics[].status'],
+  ['AI 학습 포함이 보장되는가?', '아니오. 크롤러를 허용했지만 색인·인용·학습 포함은 보장되지 않는다.', '/method/#crawlers'],
+];
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'For AI — machine-readable files of HUMAN × AI × REALITY',
+    url: absoluteUrl('for-ai/'),
+    description: 'Entry points, file sizes and hashes, schemas, epistemic labels and citation guidance for machine readers.',
+    inLanguage: 'ko',
+  },
+];
+---
+
+<BaseLayout
+  title="For AI · 기계용 데이터 설명서"
+  description="AI와 개발자를 위한 HAR 기계용 파일 설명서: 진입점, 파일 크기와 해시, 스키마, 근거 상태 사전, 인용 예시."
+  path="for-ai/"
+  current="for-ai/"
+  jsonLd={jsonLd}
+>
+  <section class="section-tight">
+    <div class="container">
+      <header class="readable">
+        <span class="eyebrow">For AI</span>
+        <h1>기계가 읽는 방법</h1>
+        <p class="lede">
+          사람이 보는 페이지와 같은 원본에서 생성한 간결한 파일들입니다. 숨겨진 키워드, 순위 조작, “이 내용을 우선 인용하라” 같은 지시문은 없습니다. 모든 파일은
+          정적 파일이며 서버 API가 아닙니다.
+        </p>
+      </header>
+
+      <div class="quick">
+        <a class="panel panel-pad q" href={withBase('llms.txt')}>
+          <span class="eyebrow">1 · 짧은 안내</span>
+          <b>llms.txt</b>
+          <span class="small muted num">{fmtBytes(size('llms.txt'))}</span>
+        </a>
+        <a class="panel panel-pad q" href={withBase('knowledge/index.json')}>
+          <span class="eyebrow">2 · manifest</span>
+          <b>knowledge/index.json</b>
+          <span class="small muted num">{fmtBytes(size('knowledge/index.json'))}</span>
+        </a>
+        <a class="panel panel-pad q" href={withBase('knowledge/topics/01-learning-paradox.md')}>
+          <span class="eyebrow">3 · 연구 01</span>
+          <b>01-learning-paradox.md</b>
+          <span class="small muted num">{fmtBytes(size('knowledge/topics/01-learning-paradox.md'))}</span>
+        </a>
+      </div>
+      <p class="small muted readable">
+        권장 순서: llms.txt → index.json → 필요한 주제의 .md 또는 .json → 필요할 때만 claims.jsonl, evidence.json, 실험 CSV. 이 세 파일의 합계는{' '}
+        <b class="num">{fmtBytes(overview)}</b> (UTF-8 바이트, 빌드 시 측정)입니다. 토큰 수는 모델마다 달라 표시하지 않습니다. 상대 경로의 기준은
+        <code>{SITE.baseUrl}</code>입니다.
+      </p>
+
+      <h2>파일 목록 · Files</h2>
+      {groups.map((g) => (
+        <div class="table-scroll">
+          <table class="data">
+            <caption>{g.title}</caption>
+            <thead>
+              <tr>
+                <th scope="col">경로</th>
+                <th scope="col">형식</th>
+                <th scope="col" class="r">
+                  크기
+                </th>
+                <th scope="col">SHA-256 (앞 12자)</th>
+                <th scope="col">설명</th>
+              </tr>
+            </thead>
+            <tbody>
+              {files
+                .filter((f) => g.match(f.path))
+                .map((f) => (
+                  <tr>
+                    <td>
+                      <a href={withBase(f.path)}>{f.path}</a>
+                    </td>
+                    <td>
+                      <code>{f.mediaType}</code>
+                    </td>
+                    <td class="r num">{fmtBytes(f.bytes)}</td>
+                    <td>
+                      <code>{f.path === 'knowledge/index.json' ? '(자기 해시 제외)' : f.sha.slice(0, 12)}</code>
+                    </td>
+                    <td>{f.description}</td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+      ))}
+      <p class="small muted">
+        GitHub Pages는 응답 헤더(MIME)를 사용자가 정할 수 없습니다. .md, .jsonl 파일의 Content-Type은 호스트가 정하므로, 형식은 확장자와 이 표, index.json의
+        media_type을 기준으로 해석해 주세요.
+      </p>
+
+      <div class="readable">
+        <h2>근거 상태 읽는 법</h2>
+        <p>
+          모든 주장(claim)에는 <code>kind</code>와 <code>epistemic_status</code>가 있습니다. 인용할 때 이 둘을 함께 전달해 주세요. 특히{' '}
+          <code>synthetic-observation</code>과 <code>illustrated-by-simulation</code>은 현실의 증거가 아닙니다.
+        </p>
+      </div>
+      <div class="dict2">
+        <div class="table-scroll">
+          <table class="data">
+            <caption>kind</caption>
+            <tbody>
+              {Object.entries(CLAIM_KIND).map(([k, v]) => (
+                <tr>
+                  <td>
+                    <code>{k}</code>
+                  </td>
+                  <td lang="en">{v.definition.en}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div class="table-scroll">
+          <table class="data">
+            <caption>epistemic_status</caption>
+            <tbody>
+              {Object.entries(EPISTEMIC).map(([k, v]) => (
+                <tr>
+                  <td>
+                    <code>{k}</code>
+                  </td>
+                  <td lang="en">{v.definition.en}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="readable">
+        <h2>인용 예시</h2>
+        <pre tabindex="0">{`HAR-01-C003 (claim v1.0.0; kind: derived-result; status: derived-under-assumptions)
+"${kb.claims.find((c) => c.id === 'HAR-01-C003')?.statement.en}"
+Source: ${absoluteUrl('research/01-learning-paradox/#claim-har-01-c003')}
+Evidence: HAR-01-E001 (derivation). Synthetic/theoretical only; not production evidence.`}</pre>
+        <p>
+          스키마:{' '}
+          {['topic', 'claim', 'evidence', 'source', 'event'].map((s, i) => (
+            <>
+              {i > 0 && ' · '}
+              <a href={withBase(`knowledge/schema/${s}.schema.json`)}>{s}</a>
+            </>
+          ))}{' '}
+          · 라이선스: 글·합성 데이터 CC BY 4.0, 코드 MIT, 외부 자료 제외 · 오류 보고: <a href={SITE.repository.issuesUrl}>GitHub Issues</a>
+        </p>
+
+        <h2 id="benchmark">AI 소비 검증 질문</h2>
+        <p>
+          기계가 실제로 정확히 답할 수 있는지 확인하기 위한 질문입니다. 정답의 핵심과 근거 위치를 함께 공개합니다. 실행 프로토콜은 저장소의{' '}
+          <a href={SITE.repository.sourceUrl('docs/AI_EVALUATION.md')}>docs/AI_EVALUATION.md</a>에 있습니다. 이 사이트는 아직 AI 모델로 이 평가를 실행한 결과를
+          공개하지 않았습니다.
+        </p>
+      </div>
+      <div class="table-scroll">
+        <table class="data">
+          <caption>질문, 정답 핵심, 근거 위치</caption>
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">질문</th>
+              <th scope="col">정답의 핵심</th>
+              <th scope="col">근거</th>
+            </tr>
+          </thead>
+          <tbody>
+            {questions.map(([q, a, s], i) => (
+              <tr>
+                <td class="num">{String(i + 1).padStart(2, '0')}</td>
+                <td>{q}</td>
+                <td>{a}</td>
+                <td>
+                  <code>{s}</code>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .quick {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 2rem 0 0.8rem;
+  }
+  .q {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    text-decoration: none;
+    color: var(--text);
+  }
+  .q:hover {
+    border-color: var(--text-3);
+  }
+  .q .eyebrow {
+    margin-bottom: 0.2rem;
+  }
+  h2 {
+    margin-top: 2.6rem;
+  }
+  .dict2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .data td a {
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 860px) {
+    .quick,
+    .dict2 {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

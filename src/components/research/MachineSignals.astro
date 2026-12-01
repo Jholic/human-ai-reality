@@ -1,0 +1,79 @@
+---
+/**
+ * Scene 01: two abstract control systems (blocks, signals, sensors) — not drawings of real equipment.
+ * The input traces are the actual synthetic z draws of the default dataset (seed 42), scaled by s.
+ */
+import { defaultArtifacts } from '../../lib/simulation/artifacts';
+const d = defaultArtifacts();
+const z = Array.from(d.learning.data.z).slice(0, 60);
+const sOld = d.params.learning.sOld;
+const sNew = d.params.learning.sNew;
+const W = 300;
+const H = 90;
+const trace = (s: number) => {
+  const pts = [...z, ...z].map((v, i) => `${(i * (W / z.length)).toFixed(1)},${(H / 2 - v * s * 14).toFixed(1)}`);
+  return `M${pts.join('L')}`;
+};
+const machines = [
+  { id: 'g1', name: '구세대 가상 장비', en: 'Older virtual machine', s: sOld, cls: 's1', note: '입력이 넓게 흔들린다' },
+  { id: 'g2', name: '개선된 가상 장비', en: 'Improved virtual machine', s: sNew, cls: 's2', note: '제어가 좋아져 입력이 좁게 머문다' },
+];
+---
+
+<div class="machines" role="group" aria-label="두 개의 추상 제어 시스템 · Two abstract control systems">
+  {machines.map((m) => (
+    <figure class="machine panel">
+      <figcaption>
+        <b>{m.name}</b>{' '}
+        <span class="small muted" lang="en">
+          {m.en}
+        </span>
+        <span class="small muted">
+          {' '}
+          · 입력 산포 s = {m.s} · {m.note}
+        </span>
+      </figcaption>
+      <svg viewBox="0 0 520 210" role="img" aria-label={`${m.name}: 제어기 → 입력 u → 플랜트 → 출력 y → 센서. 입력 신호의 산포 s = ${m.s}.`}>
+        <defs>
+          <marker id={`arr-${m.id}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0 0L10 5L0 10z" fill="var(--text-3)" />
+          </marker>
+          <clipPath id={`clip-${m.id}`}>
+            <rect x="110" y="10" width={W} height={H} />
+          </clipPath>
+        </defs>
+        <rect x="10" y="30" width="80" height="50" rx="8" class="blk" />
+        <text x="50" y="60" text-anchor="middle" class="blk-t">
+          제어기
+        </text>
+        <line x1="90" y1="55" x2="108" y2="55" class="wire" marker-end={`url(#arr-${m.id})`} />
+        <rect x="110" y="10" width={W} height={H} rx="8" class="scope" />
+        <line x1="110" y1={10 + H / 2} x2={110 + W} y2={10 + H / 2} class="zero" />
+        <g clip-path={`url(#clip-${m.id})`}>
+          <path d={trace(m.s)} transform={`translate(110 10)`} class={`sig sig-${m.cls}`} />
+        </g>
+        <text x="118" y="28" class="scope-t">
+          입력 u(t) = s·z(t)
+        </text>
+        <line x1={110 + W} y1="55" x2={110 + W + 16} y2="55" class="wire" marker-end={`url(#arr-${m.id})`} />
+        <rect x={110 + W + 18} y="30" width="72" height="50" rx="8" class="blk" />
+        <text x={110 + W + 54} y="60" text-anchor="middle" class="blk-t">
+          플랜트
+        </text>
+        <path d={`M ${110 + W + 54} 80 V 150 H 260`} class="wire" marker-end={`url(#arr-${m.id})`} fill="none" />
+        <rect x="190" y="130" width="70" height="40" rx="8" class="blk" />
+        <text x="225" y="155" text-anchor="middle" class="blk-t">
+          센서 + 잡음
+        </text>
+        <path d="M 190 150 H 50 V 82" class="wire" marker-end={`url(#arr-${m.id})`} fill="none" />
+        <text x="120" y="190" class="small-t">
+          관측 y = a + β·u + σ·e → 학습에 쓰이는 데이터
+        </text>
+      </svg>
+    </figure>
+  ))}
+</div>
+<p class="abstract-note small muted">
+  추상 개념도입니다. 특정 산업 장비·공정·세대를 나타내지 않습니다. 입력 파형은 Scene 02와 같은 합성 표본(seed {d.params.learning.seed})의 z 값을 순서대로 그린
+  것입니다.
+</p>

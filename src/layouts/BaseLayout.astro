@@ -1,0 +1,95 @@
+---
+import '../styles/global.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { SITE } from '../config/site';
+import { absoluteUrl, withBase } from '../lib/paths';
+
+interface Alternate {
+  type: string;
+  href: string;
+  title: string;
+}
+interface Props {
+  title: string;
+  description: string;
+  /** base-relative path of this page, e.g. 'research/' ('' for home) */
+  path: string;
+  jsonLd?: unknown[];
+  alternates?: Alternate[];
+  ogType?: 'website' | 'article';
+  current?: string;
+}
+
+const { title, description, path, jsonLd = [], alternates = [], ogType = 'website', current } = Astro.props;
+const fullTitle = path === '' ? `${SITE.name} — ${SITE.subtitle.en}` : `${title} · ${SITE.name}`;
+const canonical = absoluteUrl(path);
+const ogImage = absoluteUrl('og/har-og.png');
+const ld = (o: unknown) => JSON.stringify(o).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#080F1C" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href={withBase('favicon.svg')} type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} archive feed`} href={withBase('rss.xml')} />
+    <link rel="alternate" type="application/json" title="HAR knowledge index" href={withBase('knowledge/index.json')} />
+    <link rel="alternate" type="text/plain" title="llms.txt" href={withBase('llms.txt')} />
+    {alternates.map((a) => (
+      <link rel="alternate" type={a.type} href={a.href} title={a.title} />
+    ))}
+    <link rel="sitemap" type="application/xml" href={withBase('sitemap.xml')} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        var rm = false;
+        try {
+          rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        } catch (e) {}
+        try {
+          var t = localStorage.getItem('har-theme');
+          if (t === 'light' || t === 'dark') d.setAttribute('data-theme', t);
+          var m = localStorage.getItem('har-motion');
+          d.setAttribute('data-motion', m === 'on' || m === 'off' ? m : rm ? 'off' : 'on');
+          if (localStorage.getItem('har-reading') === 'on') d.setAttribute('data-reading', 'on');
+        } catch (e) {
+          d.setAttribute('data-motion', rm ? 'off' : 'on');
+        }
+      })();
+    </script>
+    {jsonLd.map((j) => (
+      <script type="application/ld+json" set:html={ld(j)} />
+    ))}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">
+      본문으로 건너뛰기 · Skip to content
+    </a>
+    <SiteHeader current={current} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <SiteFooter />
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>

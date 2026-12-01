@@ -1,0 +1,423 @@
+---
+/**
+ * Knowledge Atlas: the 10 real topics as nodes and only the editorially defined relations as edges.
+ * Server-rendered; a small script switches the detail panel. A plain list is always present.
+ */
+import { loadKnowledge } from '../../lib/knowledge/validate';
+import { withBase, topicPage } from '../../lib/paths';
+import { STATUS, CATEGORY, statusBadgeClass } from '../../lib/labels';
+
+const kb = loadKnowledge();
+const W = 1000;
+const H = 600;
+const POS: Record<string, [number, number]> = {
+  'HAR-01': [150, 330],
+  'HAR-02': [300, 160],
+  'HAR-05': [470, 110],
+  'HAR-04': [660, 160],
+  'HAR-09': [850, 150],
+  'HAR-10': [830, 330],
+  'HAR-03': [420, 360],
+  'HAR-06': [570, 450],
+  'HAR-07': [740, 480],
+  'HAR-08': [340, 520],
+};
+const topics = kb.topics.map((t) => ({ ...t, pos: POS[t.id] ?? [W / 2, H / 2] }));
+const byId = new Map(topics.map((t) => [t.id, t]));
+const edges = kb.relations.map((r) => {
+  const a = byId.get(r.from)!.pos;
+  const b = byId.get(r.to)!.pos;
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const len = Math.hypot(dx, dy);
+  const ux = dx / len;
+  const uy = dy / len;
+  const ra = r.from === 'HAR-01' ? 40 : 28;
+  const rb = r.to === 'HAR-01' ? 44 : 32;
+  return { ...r, x1: a[0] + ux * ra, y1: a[1] + uy * ra, x2: b[0] - ux * rb, y2: b[1] - uy * rb, mx: a[0] + dx * 0.4, my: a[1] + dy * 0.4 };
+});
+const relLabel = (r: string) => r.replace(/-/g, ' ');
+---
+
+<section class="section atlas" aria-labelledby="atlas-title" data-atlas>
+  <div class="container">
+    <div class="atlas-head" data-reveal>
+      <div class="readable">
+        <span class="eyebrow">Knowledge Atlas</span>
+        <h2 id="atlas-title">10개의 질문, 하나의 아카이브</h2>
+        <p class="lede">
+          지금 공개된 실제 주제 10개입니다. 01만 동작하는 연구 전시이고, 02–10은 질문과 기록 계획만 있습니다. 선은 편집자가 정의한 관련성이며, 과학적 인과
+          관계의 증거가 아닙니다.
+        </p>
+      </div>
+      <ul class="legend" aria-label="범례 · Legend">
+        <li>
+          <span class="sw sw-demo" aria-hidden="true"></span> interactive-demo
+        </li>
+        <li>
+          <span class="sw sw-planned" aria-hidden="true"></span> planned
+        </li>
+        <li>
+          <span class="sw-edge" aria-hidden="true"></span> 편집적 관련성 (editorial)
+        </li>
+      </ul>
+    </div>
+
+    <div class="atlas-grid">
+      <div class="map panel" data-reveal>
+        <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true" class="map-svg">
+          <defs>
+            <marker id="atlas-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="var(--axis)"></path>
+            </marker>
+          </defs>
+          {edges.map((e) => (
+            <g class="edge" data-from={e.from} data-to={e.to}>
+              <line x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2} marker-end="url(#atlas-arrow)" />
+              <text x={e.mx} y={e.my - 8} text-anchor="middle" class="edge-label">
+                {relLabel(e.relation)}
+              </text>
+            </g>
+          ))}
+          {topics.map((t) => (
+            <g class:list={['halo', t.status === 'planned' ? 'is-planned' : 'is-live']} data-node={t.id}>
+              <circle cx={t.pos[0]} cy={t.pos[1]} r={t.id === 'HAR-01' ? 40 : 28} />
+            </g>
+          ))}
+        </svg>
+        {topics.map((t) => (
+          <button
+            type="button"
+            class:list={['node', t.status === 'planned' ? 'is-planned' : 'is-live', { 'is-flagship': t.id === 'HAR-01' }]}
+            style={`left:${(t.pos[0] / W) * 100}%;top:${(t.pos[1] / H) * 100}%`}
+            data-select={t.id}
+            aria-pressed={t.id === 'HAR-01' ? 'true' : 'false'}
+            aria-controls="atlas-detail"
+            aria-label={`${t.id.slice(4)} ${t.title.en} (${t.title.ko}, ${STATUS[t.status]?.label.ko})`}
+          >
+            <span class="node-num">{t.id.slice(4)}</span>
+            <span class="node-title" aria-hidden="true">
+              {t.title.en}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <div class="detail" id="atlas-detail" aria-live="polite">
+        {topics.map((t) => (
+          <article class="detail-card panel panel-pad" data-panel={t.id} hidden={t.id !== 'HAR-01'}>
+            <p class="detail-meta">
+              <span class="num">{t.id}</span>
+              <span class={statusBadgeClass(t.status)}>{t.status}</span>
+              <span class="tag">{CATEGORY[t.category]?.ko}</span>
+            </p>
+            <h3>{t.title.ko}</h3>
+            <p class="en-title" lang="en">
+              {t.title.en}
+            </p>
+            <p class="q">
+              <span class="muted small">핵심 질문 · </span>
+              {t.question.ko}
+            </p>
+            <p class="muted">{t.summary.ko}</p>
+            {t.related_topic_ids.length > 0 && (
+              <p class="rel small">
+                관련 주제:{' '}
+                {t.related_topic_ids.map((id, i) => (
+                  <>
+                    {i > 0 && ', '}
+                    <button type="button" class="linklike" data-select={id}>
+                      {id.slice(4)} {byId.get(id)?.title.ko}
+                    </button>
+                  </>
+                ))}
+              </p>
+            )}
+            <a class="btn btn-sm" href={withBase(topicPage(t.slug))}>
+              {t.status === 'planned' ? '계획 보기' : '연구 전시 들어가기'} <span aria-hidden="true">→</span>
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <details class="disclosure list-alt" open>
+      <summary>목록으로 보기 · List view (10 topics)</summary>
+      <div class="disclosure-body">
+        <ol class="topic-list">
+          {topics.map((t) => (
+            <li>
+              <a href={withBase(topicPage(t.slug))}>
+                <span class="num">{t.id.slice(4)}</span> {t.title.ko}
+              </a>
+              <span class={statusBadgeClass(t.status)}>{t.status}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </details>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-atlas]');
+  if (root) {
+    const nodes = [...root.querySelectorAll<HTMLButtonElement>('.node[data-select]')];
+    const select = (id: string, focusPanel = false) => {
+      root.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = p.dataset['panel'] !== id));
+      nodes.forEach((n) => n.setAttribute('aria-pressed', String(n.dataset['select'] === id)));
+      root.querySelectorAll<SVGGElement>('.edge').forEach((e) => e.classList.toggle('is-active', e.dataset['from'] === id || e.dataset['to'] === id));
+      root.querySelectorAll<SVGGElement>('.halo').forEach((h) => h.classList.toggle('is-active', h.dataset['node'] === id));
+      if (focusPanel) root.querySelector<HTMLElement>(`[data-panel="${id}"] h3`)?.focus();
+    };
+    root.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-select]');
+      if (b) select(b.dataset['select'] as string, !b.classList.contains('node'));
+    });
+    root.addEventListener('keydown', (e) => {
+      const i = nodes.indexOf(document.activeElement as HTMLButtonElement);
+      if (i < 0) return;
+      const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+      if (!step) return;
+      e.preventDefault();
+      const next = nodes[(i + step + nodes.length) % nodes.length]!;
+      next.focus();
+      select(next.dataset['select'] as string);
+    });
+    root.querySelectorAll<HTMLElement>('[data-panel] h3').forEach((h) => (h.tabIndex = -1));
+    select('HAR-01');
+  }
+</script>
+
+<style>
+  .atlas {
+    border-top: 1px solid var(--line-soft);
+    background: linear-gradient(180deg, var(--bg), var(--bg-2));
+  }
+  .atlas-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 2rem;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+  .legend {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.82rem;
+    color: var(--text-2);
+    font-family: var(--font-mono);
+  }
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .sw {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .sw-demo {
+    background: var(--reality);
+  }
+  .sw-planned {
+    border: 2px dashed var(--text-3);
+  }
+  .sw-edge {
+    width: 20px;
+    height: 0;
+    border-top: 1.5px solid var(--axis);
+    display: inline-block;
+  }
+  .atlas-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .map {
+    position: relative;
+    aspect-ratio: 1000 / 600;
+    overflow: hidden;
+    background: radial-gradient(circle at 15% 55%, color-mix(in srgb, var(--reality) 8%, transparent), transparent 35%), var(--panel);
+  }
+  .map-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .edge line {
+    stroke: var(--axis);
+    stroke-width: 1.5;
+    transition: stroke 200ms;
+  }
+  .edge-label {
+    font-size: 13px;
+    fill: var(--text-3);
+    font-family: var(--font-mono);
+    opacity: 0;
+    transition: opacity 200ms;
+  }
+  .edge.is-active line {
+    stroke: var(--text-2);
+    stroke-width: 2;
+  }
+  .edge.is-active .edge-label {
+    opacity: 1;
+  }
+  .halo circle {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 10;
+    transition: stroke 200ms;
+  }
+  .halo.is-active circle {
+    stroke: color-mix(in srgb, var(--human) 35%, transparent);
+  }
+  .node {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 2px solid var(--text-3);
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition:
+      transform 200ms var(--ease),
+      border-color 200ms,
+      background 200ms;
+  }
+  .node.is-planned {
+    border-style: dashed;
+  }
+  .node.is-live {
+    border-color: var(--reality);
+    background: color-mix(in srgb, var(--reality) 16%, var(--bg));
+  }
+  .node.is-flagship {
+    width: 80px;
+    height: 80px;
+  }
+  .node:hover,
+  .node[aria-pressed='true'] {
+    transform: translate(-50%, -50%) scale(1.08);
+    border-color: var(--human);
+  }
+  .node-num {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  .node-title {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 0.72rem;
+    color: var(--text-2);
+    pointer-events: none;
+    max-width: 124px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .detail-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--text-3);
+  }
+  .detail-card h3 {
+    margin-bottom: 0.1rem;
+    outline: none;
+  }
+  .en-title {
+    color: var(--text-3);
+    font-size: 0.92rem;
+  }
+  .q {
+    font-weight: 600;
+  }
+  .linklike {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--ai);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    font: inherit;
+    cursor: pointer;
+    min-height: 24px;
+  }
+  .list-alt {
+    margin-top: 1.5rem;
+  }
+  .topic-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    columns: 2;
+    column-gap: 2rem;
+  }
+  .topic-list li {
+    break-inside: avoid;
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.45rem 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .topic-list a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .topic-list a:hover {
+    text-decoration: underline;
+  }
+  .topic-list .num {
+    font-family: var(--font-mono);
+    color: var(--text-3);
+    margin-right: 0.35rem;
+  }
+  @media (max-width: 1000px) {
+    .atlas-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 640px) {
+    .node {
+      width: 40px;
+      height: 40px;
+    }
+    .node.is-flagship {
+      width: 52px;
+      height: 52px;
+    }
+    .node-title {
+      display: none;
+    }
+    .node-num {
+      font-size: 0.8rem;
+    }
+    .topic-list {
+      columns: 1;
+    }
+  }
+</style>

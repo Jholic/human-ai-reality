@@ -1,0 +1,128 @@
+---
+import type { Event } from '../lib/knowledge/schemas';
+import { loadKnowledge } from '../lib/knowledge/validate';
+import { EVENT_TYPE, ACTOR } from '../lib/labels';
+import { withBase, topicPage } from '../lib/paths';
+
+interface Props {
+  events: Event[];
+  anchors?: boolean;
+}
+const { events, anchors = false } = Astro.props;
+const kb = loadKnowledge();
+const topic = (id: string | null) => (id ? kb.topics.find((t) => t.id === id) : undefined);
+---
+
+<ol class="events">
+  {events.map((e) => {
+    const t = topic(e.topic_id);
+    return (
+      <li class:list={['ev', `ev-${e.event_type}`]} id={anchors ? e.event_id.toLowerCase() : undefined} data-reveal>
+        <div class="ev-meta">
+          <time datetime={e.occurred_at} class="num">
+            {e.occurred_at}
+          </time>
+          <span class="ev-type">{EVENT_TYPE[e.event_type]?.ko ?? e.event_type}</span>
+          <span class="ev-id num">{e.event_id}</span>
+        </div>
+        <div class="ev-body">
+          <p class="ev-sum">{e.summary.ko}</p>
+          <p class="ev-sum-en muted small" lang="en">
+            {e.summary.en}
+          </p>
+          <p class="ev-foot small muted">
+            {ACTOR[e.actor_type]?.ko}
+            {t && (
+              <>
+                {' · '}
+                <a href={withBase(topicPage(t.slug))}>
+                  {t.id} {t.title.ko}
+                </a>
+              </>
+            )}
+            {e.status_change && (
+              <>
+                {' · '}상태 {e.status_change.from ?? '없음'} → <b>{e.status_change.to}</b>
+              </>
+            )}
+            {e.decision_id && <> · {e.decision_id}</>}
+            {e.action_id && <> · {e.action_id}</>}
+          </p>
+        </div>
+      </li>
+    );
+  })}
+</ol>
+
+<style>
+  .events {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-left: 1px solid var(--line);
+  }
+  .ev {
+    position: relative;
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.9rem 0 0.9rem 1.4rem;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .ev::before {
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: 1.35rem;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--text-3);
+  }
+  .ev-decision::before {
+    background: var(--human);
+  }
+  .ev-action::before {
+    background: var(--reality);
+  }
+  .ev-publication::before {
+    background: var(--ai);
+  }
+  .ev-hypothesis::before {
+    background: var(--human);
+  }
+  .ev-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-size: 0.85rem;
+  }
+  .ev-type {
+    font-weight: 700;
+  }
+  .ev-id {
+    color: var(--text-3);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+  .ev-sum {
+    margin-bottom: 0.2rem;
+  }
+  .ev-sum-en {
+    margin-bottom: 0.3rem;
+  }
+  .ev-foot {
+    margin: 0;
+  }
+  @media (max-width: 640px) {
+    .ev {
+      grid-template-columns: 1fr;
+      gap: 0.3rem;
+    }
+    .ev-meta {
+      flex-direction: row;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+  }
+</style>

@@ -1,0 +1,51 @@
+{
+  "name": "human-ai-reality",
+  "version": "0.1.0",
+  "description": "HUMAN × AI × REALITY — an open archive of thought, action and outcomes.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "check": "npm run validate:content && astro check && tsc -p tsconfig.scripts.json --noEmit && eslint . && prettier --check .",
+    "validate:content": "tsx scripts/validate-content.ts",
+    "test": "vitest run",
+    "test:e2e": "playwright test --trace off",
+    "build": "npm run validate:content && astro build",
+    "preview": "astro preview",
+    "reproduce:01": "tsx scripts/reproduce-01.ts",
+    "verify:dist": "tsx scripts/verify-dist.ts",
+    "eval:surfaces": "tsx scripts/ai-surface-report.ts",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "@astrojs/mdx": "8.1.6",
+    "@astrojs/react": "7.1.9",
+    "astro": "7.4.13",
+    "katex": "0.19.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.1",
+    "@types/katex": "0.16.8",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.16.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "prettier": "3.10.1",
+    "prettier-plugin-astro": "1.1.2",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}

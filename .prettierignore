@@ -1,0 +1,13 @@
+dist/
+.astro/
+node_modules/
+reproduction/
+test-results/
+playwright-report/
+package-lock.json
+public/
+src/data/*.jsonl
+docs/screenshots/
+reports/
+*.md
+*.mdx

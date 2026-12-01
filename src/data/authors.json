@@ -1,0 +1,11 @@
+[
+  {
+    "id": "project-editor",
+    "display_name": "project-editor",
+    "role": {
+      "ko": "프로젝트 편집자 · 연구 질문 제기, 공개 범위 결정과 승인",
+      "en": "Project editor · poses research questions, decides and approves what is published"
+    },
+    "profile_url": null
+  }
+]

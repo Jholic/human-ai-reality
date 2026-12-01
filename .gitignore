@@ -1,0 +1,21 @@
+# build output
+dist/
+.astro/
+reproduction/
+# dependencies
+node_modules/
+# test output
+test-results/
+playwright-report/
+blob-report/
+coverage/
+# local environment and editors
+.env
+.env.*
+.DS_Store
+*.log
+.vscode/
+.idea/
+# never commit raw/private material (see docs/CONTENT_GUIDE.md)
+private/
+raw/
