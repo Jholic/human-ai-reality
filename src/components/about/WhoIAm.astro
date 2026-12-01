@@ -1,0 +1,51 @@
+---
+import { loadKnowledge } from '../../lib/knowledge/validate';
+const p = loadKnowledge().profile;
+// Labels are taken from the owner's own paragraphs (공학·물리학·데이터 분석 → 더 좋은 문제 → 기술·경제·삶·AI → 오래 남는 지식).
+---
+
+<section class="section ab-who" aria-labelledby="who-title">
+  <div class="container who-grid">
+    <figure class="who-fig deco-soft" data-stages data-stage="4" aria-hidden="true">
+      <svg viewBox="0 0 400 400">
+        <circle class="halo" cx="200" cy="200" r="182"></circle>
+        <text class="halo-t" x="200" y="34" text-anchor="middle">
+          기술 · 경제 · 삶 · AI
+        </text>
+        <g class="layer l1">
+          <circle cx="200" cy="200" r="84"></circle>
+          <text x="200" y="200" text-anchor="middle">
+            공학
+          </text>
+        </g>
+        <g class="layer l2">
+          <circle cx="200" cy="200" r="84"></circle>
+          <text x="200" y="200" text-anchor="middle">
+            물리학
+          </text>
+        </g>
+        <g class="layer l3">
+          <circle cx="200" cy="200" r="84"></circle>
+          <text x="200" y="200" text-anchor="middle">
+            데이터
+          </text>
+        </g>
+        <text class="core-t q" x="200" y="206" text-anchor="middle">
+          더 좋은 문제
+        </text>
+        <text class="core-t k" x="200" y="206" text-anchor="middle">
+          오래 남는 지식
+        </text>
+      </svg>
+    </figure>
+    <div class="who-copy">
+      <span class="eyebrow">Who I am</span>
+      <h2 id="who-title">나는 어떤 사람인가</h2>
+      {p.who_i_am.map((para, i) => (
+        <p class:list={['who-p', { lead: i === 0 }]} data-stage-para={String(i + 1)}>
+          {para.ko}
+        </p>
+      ))}
+    </div>
+  </div>
+</section>

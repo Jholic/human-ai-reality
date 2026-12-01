@@ -3,6 +3,17 @@
 All notable changes to content and code. Corrections to published claims are also recorded as
 `correction` events in `src/data/events.jsonl` (append-only).
 
+## [0.2.0] — unreleased (awaiting owner approval)
+
+### Added
+- About page "The human behind HAR": concept constellation, scroll-assembled "Who I am", interactive map of six thinking
+  principles (definition, hypothetical example, linked works, limits), value cards (common meaning ↔ current interpretation),
+  Human × AI × Reality loop with real record links, Explore → Share steps counted from the archive, domain × work filter
+  with relationship and status, record-relationship diagram, provenance and English profile.
+- `src/data/profile.json` (validated) → `/knowledge/profile.md`, `/knowledge/profile.json`, profile JSON Schema, graph nodes
+  and edges, manifest and `llms.txt` entries. Home "human behind" card; About link and independence statement in the footer.
+- Local-only sensitive-term scan in `verify:dist`.
+
 ## [0.1.0] — 2026-12-01
 
 First public release.

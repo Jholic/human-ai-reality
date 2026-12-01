@@ -384,3 +384,166 @@ export const KIND_RULES: Record<
   },
   interpretation: { epistemic: ['proposed', 'contradicted', 'withdrawn'], requiresEvidence: null },
 };
+
+/* ------------------------------------------------------------------ */
+/* Public profile (About page). Every statement is a self-description. */
+/* ------------------------------------------------------------------ */
+
+/** Korean text with an optional English counterpart (only where an English original exists). */
+export const KoText = z
+  .object({
+    ko: z
+      .string()
+      .min(1)
+      .refine((s) => HANGUL.test(s), { message: 'ko text must contain Hangul' }),
+    en: z
+      .string()
+      .min(1)
+      .refine((s) => !HANGUL.test(s), { message: 'en text must not contain Hangul' })
+      .optional(),
+  })
+  .strict();
+
+/**
+ * Where a piece of copy comes from: the owner's public draft, or an editorial addition
+ * (written by the editor/AI agent and approved by the owner before publication).
+ */
+export const CopyOrigin = z.enum(['owner-draft', 'editor-draft']);
+
+/** self_described: the owner says it about themself. publicly_verified needs a public source and a check date. */
+export const AssertionType = z.enum(['self_described', 'publicly_verified']);
+
+/** How the owner relates to a work. Planned links are not evidence of anything. */
+export const WorkRelationship = z.enum(['authored', 'designed-and-directed', 'planned']);
+
+export const WorkId = z.string().regex(/^har:work:[a-z0-9-]+$/);
+
+export const ProfileWork = z
+  .object({
+    id: WorkId,
+    topic_id: TopicId.nullable(),
+    title: KoText,
+    href: Href,
+    work_type: z.enum(['research-topic', 'website', 'dataset', 'code']),
+    relationship: WorkRelationship,
+    contribution: KoText,
+  })
+  .strict();
+export type ProfileWork = z.infer<typeof ProfileWork>;
+
+const Ref = z.object({ work_id: WorkId, note: KoText.nullable() }).strict();
+
+export const ProfilePrinciple = z
+  .object({
+    id: z.string().regex(/^har:principle:p0[1-9]-[a-z0-9-]+$/),
+    code: z.string().regex(/^P0[1-9]$/),
+    title: KoText,
+    motto_en: z.string().min(1),
+    text: KoText,
+    example: z
+      .object({ text: KoText, label: z.literal('hypothetical'), origin: CopyOrigin })
+      .strict()
+      .nullable(),
+    limit: z.object({ text: KoText, origin: CopyOrigin }).strict(),
+    work_refs: z.array(Ref),
+    assertion_type: AssertionType,
+    origin: CopyOrigin,
+  })
+  .strict();
+
+export const ProfileValue = z
+  .object({
+    id: z.string().regex(/^har:value:[a-z-]+$/),
+    name: KoText,
+    phrase_en: z.string().min(1),
+    common_meaning: z.object({ text: KoText, origin: CopyOrigin }).strict(),
+    now: KoText,
+    assertion_type: AssertionType,
+  })
+  .strict();
+
+export const LoopStepId = z.enum(['human', 'ai', 'decision', 'action', 'reality', 'learning']);
+
+export const ProfileLoopStep = z
+  .object({
+    id: LoopStepId,
+    label: KoText,
+    role: z.enum(['human', 'ai', 'reality', 'knowledge']),
+    needs: KoText,
+    can_fail: KoText,
+    origin: CopyOrigin,
+  })
+  .strict();
+
+export const ProfileDomain = z
+  .object({
+    id: z.string().regex(/^har:domain:[a-z-]+$/),
+    label_en: z.string().min(1),
+    text: KoText,
+    kinds: z.array(z.enum(['background', 'interest', 'demonstrated'])).min(1),
+    assertion_type: AssertionType,
+    work_refs: z.array(Ref),
+  })
+  .strict();
+
+export const ProfileConcept = z
+  .object({
+    id: z.enum(['science', 'systems', 'intelligence', 'creation', 'reality']),
+    label_en: z.string().min(1),
+    text: KoText,
+    domain_ids: z.array(z.string()),
+  })
+  .strict();
+
+export const Profile = z
+  .object({
+    schema_version: z.literal(SCHEMA_VERSION),
+    id: z.literal('har:person:author'),
+    type: z.literal('PersonProfile'),
+    display_name: z.string().min(1).nullable(),
+    revision: SemVer,
+    review_status: z.enum(['candidate', 'owner-approved']),
+    last_reviewed: IsoDate.nullable(),
+    disclosure: z
+      .object({
+        name: z.enum(['not-published', 'published']),
+        employer: z.literal('not-published'),
+        affiliation_and_degree_details: z.enum(['not-published', 'published']),
+        contact: z.enum(['issues-only', 'published']),
+        photo: z.literal('none'),
+      })
+      .strict(),
+    hero: z
+      .object({
+        eyebrow: z.string().min(1),
+        headline: KoText,
+        subtitle: z.string().min(1),
+        intro: KoText,
+        concepts: z.array(ProfileConcept).length(5),
+      })
+      .strict(),
+    who_i_am: z.array(KoText).min(1),
+    principles: z.array(ProfilePrinciple).length(6),
+    values: z
+      .object({
+        intro: KoText,
+        items: z.array(ProfileValue).length(4),
+        additions: z.array(KoText),
+        closing: KoText,
+      })
+      .strict(),
+    ai_relationship: z.object({ paragraphs: z.array(KoText).min(1), loop: z.array(ProfileLoopStep).length(6), closing: KoText }).strict(),
+    acting: z
+      .object({ paragraphs: z.array(KoText).min(1), steps: z.array(z.object({ id: z.string(), en: z.string(), text: KoText }).strict()).length(6) })
+      .strict(),
+    domains: z.array(ProfileDomain).length(6),
+    domains_note: KoText,
+    ambition: z.array(KoText).min(1),
+    why_publish: z.array(KoText).min(1),
+    collaboration: KoText,
+    independence: KoText,
+    english_profile: z.array(z.string().min(1)).min(1),
+    works: z.array(ProfileWork).min(1),
+  })
+  .strict();
+export type Profile = z.infer<typeof Profile>;

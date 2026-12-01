@@ -1,0 +1,122 @@
+---
+import { loadKnowledge } from '../../lib/knowledge/validate';
+import { RELATIONSHIP_LABEL, loopRecords, workById, workStatus } from '../../lib/knowledge/profile';
+import { resolveHref, withBase } from '../../lib/paths';
+import { statusBadgeClass } from '../../lib/labels';
+
+const kb = loadKnowledge();
+const p = kb.profile;
+const W = 600;
+const H = 560;
+const C = { x: 300, y: 280 };
+const R = 196;
+const concepts = p.hero.concepts.map((c, i) => {
+  const a = ((-90 + i * 72) * Math.PI) / 180;
+  return { ...c, x: C.x + R * Math.cos(a), y: C.y + R * Math.sin(a), i };
+});
+const worksFor = (domainIds: string[]) => {
+  const ids = [...new Set(p.domains.filter((d) => domainIds.includes(d.id)).flatMap((d) => d.work_refs.map((r) => r.work_id)))];
+  return ids.map((id) => workById(kb, id)!).filter(Boolean);
+};
+const loop = loopRecords(kb);
+const ring = concepts.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+---
+
+<section class="ab-hero" aria-labelledby="ab-title">
+  <canvas class="ab-canvas deco" aria-hidden="true" data-particles></canvas>
+  <div class="container ab-hero-grid">
+    <div class="ab-copy">
+      <span class="eyebrow" lang="en">
+        {p.hero.eyebrow}
+      </span>
+      <h1 id="ab-title">
+        <span class="h-en" lang="en">
+          {p.hero.headline.en}
+        </span>
+        <span class="h-ko">{p.hero.headline.ko}</span>
+      </h1>
+      <p class="ab-sub" lang="en">
+        {p.hero.subtitle}
+      </p>
+      <p class="lede">{p.hero.intro.ko}</p>
+      <div class="cta">
+        <a class="btn btn-primary" href={withBase('research/')}>
+          연구와 작업물 탐색 <span aria-hidden="true">→</span>
+        </a>
+        <a class="btn" href="#how-i-think">
+          내가 사고하는 방식
+        </a>
+        <a class="btn" href={withBase('knowledge/profile.md')}>
+          AI용 프로필
+        </a>
+      </div>
+    </div>
+
+    <div class="constellation-wrap">
+      <div class="constellation" data-select-group="concept" data-default="science" data-parallax-soft>
+        <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true" class="const-svg">
+          <defs>
+            <radialGradient id="core-glow">
+              <stop offset="0" stop-color="var(--human)" stop-opacity="0.45"></stop>
+              <stop offset="1" stop-color="var(--human)" stop-opacity="0"></stop>
+            </radialGradient>
+          </defs>
+          <circle cx={C.x} cy={C.y} r={R} class="orbit"></circle>
+          <circle cx={C.x} cy={C.y} r={R * 0.5} class="orbit inner"></circle>
+          <polygon points={ring} class="ring"></polygon>
+          {concepts.map((c) => (
+            <line x1={C.x} y1={C.y} x2={c.x} y2={c.y} class={`spoke spoke-${c.id}`} style={`--i:${c.i}`} />
+          ))}
+          <circle cx={C.x} cy={C.y} r="120" fill="url(#core-glow)" class="core-glow"></circle>
+        </svg>
+        <div class="core" aria-hidden="true">
+          <span>HUMAN</span>
+          <small>POSSIBILITY</small>
+        </div>
+        {concepts.map((c) => (
+          <button
+            type="button"
+            class={`concept concept-${c.id}`}
+            style={`left:${((c.x / W) * 100).toFixed(2)}%;top:${((c.y / H) * 100).toFixed(2)}%;--i:${c.i}`}
+            data-select={c.id}
+            data-for="concept"
+            aria-pressed="false"
+            aria-controls={`concept-${c.id}`}
+          >
+            <span lang="en">{c.label_en}</span>
+          </button>
+        ))}
+      </div>
+      <div class="concept-panels">
+        {concepts.map((c) => {
+          const works = worksFor(c.domain_ids);
+          return (
+            <article class="concept-panel panel" id={`concept-${c.id}`} data-panel={c.id} data-for="concept">
+              <h2 class="cp-title" lang="en">
+                {c.label_en}
+              </h2>
+              <p>{c.text.ko}</p>
+              {c.id === 'reality' ? (
+                <p class="small">
+                  현실 검증 기록: 결정 <b class="num">{loop.decision?.length ?? 0}</b> · 실행 <b class="num">{loop.action?.length ?? 0}</b> · 관측된 결과{' '}
+                  <b class="num">{loop.reality?.length ?? 0}</b> — <a href={withBase('timeline/')}>타임라인</a>
+                </p>
+              ) : works.length ? (
+                <ul class="cp-works">
+                  {works.map((w) => (
+                    <li>
+                      <a href={resolveHref(w.href)}>{w.title.ko}</a> <span class={statusBadgeClass(workStatus(w, kb))}>{workStatus(w, kb)}</span>{' '}
+                      <span class="small muted">{RELATIONSHIP_LABEL[w.relationship].ko}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p class="small muted">관심 분야 · 공개 작업물 준비 중</p>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+</section>

@@ -26,6 +26,7 @@ export interface RawBundle {
   outcomes: unknown[];
   relations: unknown[];
   authors: unknown[];
+  profile: unknown;
   parseErrors: string[];
 }
 
@@ -46,6 +47,15 @@ function readJsonArray(file: string, errors: string[]): unknown[] {
   } catch (e) {
     errors.push(`${file}: ${(e as Error).message}`);
     return [];
+  }
+}
+
+function readJsonObject(file: string, errors: string[]): unknown {
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (e) {
+    errors.push(`${file}: ${(e as Error).message}`);
+    return null;
   }
 }
 
@@ -96,6 +106,7 @@ export function readRaw(root = process.cwd()): RawBundle {
     outcomes: readJsonl(d('outcomes.jsonl'), errors),
     relations: readJsonArray(d('relations.json'), errors),
     authors: readJsonArray(d('authors.json'), errors),
+    profile: readJsonObject(d('profile.json'), errors),
     parseErrors: errors,
   };
 }

@@ -1,0 +1,904 @@
+{
+  "schema_version": "1.0.0",
+  "id": "har:person:author",
+  "type": "PersonProfile",
+  "display_name": null,
+  "revision": "1.0.0",
+  "review_status": "candidate",
+  "last_reviewed": null,
+  "disclosure": {
+    "name": "not-published",
+    "employer": "not-published",
+    "affiliation_and_degree_details": "not-published",
+    "contact": "issues-only",
+    "photo": "none"
+  },
+  "hero": {
+    "eyebrow": "THE HUMAN BEHIND HUMAN × AI × REALITY",
+    "headline": {
+      "ko": "가능성을 탐구하고, 현실을 통해 검증합니다.",
+      "en": "I explore possibilities. I test them against reality."
+    },
+    "subtitle": "Physicist · Systems Thinker · AI Explorer",
+    "intro": {
+      "ko": "저는 물리학적 사고를 바탕으로 기술, 데이터, 경제와 인간의 의사결정을 탐구합니다. 서로 다른 분야의 지식을 연결해 새로운 질문을 만들고, AI와 함께 가능성을 검토하고, 실행과 관측을 통해 생각을 수정하는 과정에 관심이 있습니다. 이곳은 그 과정을 기록하고 공유하는 개인 지식 아카이브입니다."
+    },
+    "concepts": [
+      {
+        "id": "science",
+        "label_en": "Science",
+        "text": {
+          "ko": "실험적 관측, 물리적 모델링, 측정과 불확실성."
+        },
+        "domain_ids": ["har:domain:experimental-science", "har:domain:data-computation"]
+      },
+      {
+        "id": "systems",
+        "label_en": "Systems",
+        "text": {
+          "ko": "복잡한 시스템의 구조와 상호작용, 문제 해결."
+        },
+        "domain_ids": ["har:domain:engineering-systems"]
+      },
+      {
+        "id": "intelligence",
+        "label_en": "Intelligence",
+        "text": {
+          "ko": "AI를 활용한 탐구, 가설 검증, 의사결정 개선."
+        },
+        "domain_ids": ["har:domain:ai-decision"]
+      },
+      {
+        "id": "creation",
+        "label_en": "Creation",
+        "text": {
+          "ko": "더 빠르게 일하는 것만으로 항상 더 큰 가치가 생기지는 않습니다. 절약한 자원을 어디에 사용하고, 이전에 없던 문제와 기회를 어떻게 발견할 것인지에 관심이 있습니다."
+        },
+        "domain_ids": ["har:domain:economics-value"]
+      },
+      {
+        "id": "reality",
+        "label_en": "Reality",
+        "text": {
+          "ko": "인간은 목적을 정하고 판단하며 책임을 지고, AI는 탐색과 분석을 돕고, 현실의 증거는 그 판단을 다시 검증합니다."
+        },
+        "domain_ids": []
+      }
+    ]
+  },
+  "who_i_am": [
+    {
+      "ko": "저는 실험물리학을 공부하며 관측된 현상 뒤에 있는 원리를 찾는 훈련을 해왔습니다. 공학과 물리학, 데이터 분석을 오가면서 한 가지 분야의 관점만으로는 풀기 어려운 문제들에 관심을 갖게 되었습니다."
+    },
+    {
+      "ko": "좋은 설명과 높은 예측 정확도는 중요합니다. 그러나 저에게 더 중요한 질문은 그것으로 어떤 결정을 개선할 수 있는지, 새로운 가치를 만들 수 있는지입니다. 주어진 문제의 최적해를 찾기 전에 왜 그 문제를 풀어야 하는지, 그리고 더 좋은 문제는 없는지를 생각합니다."
+    },
+    {
+      "ko": "제 관심사는 과학 연구에만 머무르지 않습니다. 기술이 경제와 개인의 삶을 어떻게 바꾸는지, 시장에서 어떤 가치가 생겨나는지, 인간과 AI가 협력하면 어떤 일을 할 수 있는지도 탐구합니다. 한 분야에서 배운 사고의 도구가 다른 분야에서 어떤 새로운 질문을 만들 수 있는지 확인하는 일을 좋아합니다."
+    },
+    {
+      "ko": "제가 만들고 싶은 것은 화려한 이력보다 오래 남는 지식입니다. 배경과 직함은 저를 설명하는 일부일 뿐입니다. 제가 공개하는 질문, 근거, 작업물과 실제 결과를 통해 저를 알아가 주셨으면 합니다."
+    }
+  ],
+  "principles": [
+    {
+      "id": "har:principle:p01-question-the-problem",
+      "code": "P01",
+      "title": {
+        "ko": "문제를 풀기 전에 문제를 의심한다"
+      },
+      "motto_en": "Why this problem?",
+      "text": {
+        "ko": "정교한 해결책도 잘못 정의된 문제를 해결한다면 충분한 가치가 없습니다. 목표, 제약, 가정, 성공의 기준부터 다시 질문합니다."
+      },
+      "example": null,
+      "limit": {
+        "text": {
+          "ko": "질문을 다시 세우는 데에도 시간이 듭니다. 재정의가 끝없이 이어지면 실행이 늦어질 수 있습니다."
+        },
+        "origin": "editor-draft"
+      },
+      "work_refs": [
+        {
+          "work_id": "har:work:har-01",
+          "note": {
+            "ko": "“더 좋은 제어가 더 좋다”는 전제를 학습 가능성의 질문으로 바꾼 연구 질문"
+          }
+        },
+        {
+          "work_id": "har:work:har-03",
+          "note": {
+            "ko": "시간 절감이 곧 가치인지 다시 묻는 계획 주제"
+          }
+        }
+      ],
+      "assertion_type": "self_described",
+      "origin": "owner-draft"
+    },
+    {
+      "id": "har:principle:p02-explanation-to-action",
+      "code": "P02",
+      "title": {
+        "ko": "설명에서 행동으로"
+      },
+      "motto_en": "Knowledge should inform action.",
+      "text": {
+        "ko": "모델을 만드는 것은 목적이 아니라 수단일 수 있습니다. 예측이 어떤 판단을 개선하고, 행동이 어떤 결과를 만들어내는지를 함께 생각합니다."
+      },
+      "example": {
+        "text": {
+          "ko": "모델의 예측 정확도가 높아도 실제 결정은 개선되지 않을 수 있습니다. 예측 오차뿐 아니라 그 예측으로 내린 행동의 결과를 함께 평가합니다."
+        },
+        "label": "hypothetical",
+        "origin": "editor-draft"
+      },
+      "limit": {
+        "text": {
+          "ko": "모든 이해가 곧바로 행동으로 이어지지는 않습니다. 당장 쓰임이 없는 설명에도 가치가 있을 수 있습니다."
+        },
+        "origin": "editor-draft"
+      },
+      "work_refs": [
+        {
+          "work_id": "har:work:har-01",
+          "note": {
+            "ko": "Scene 04 — 정보량 감소를 표본 수와 실험 비용이라는 판단의 언어로 옮김"
+          }
+        },
+        {
+          "work_id": "har:work:har-10",
+          "note": {
+            "ko": "AI 조언의 채택과 거부를 결과로 평가하려는 계획 주제"
+          }
+        }
+      ],
+      "assertion_type": "self_described",
+      "origin": "owner-draft"
+    },
+    {
+      "id": "har:principle:p03-create-new-value",
+      "code": "P03",
+      "title": {
+        "ko": "새로운 가치를 만든다"
+      },
+      "motto_en": "Create new value, not only efficiency.",
+      "text": {
+        "ko": "더 빠르게 일하는 것만으로 항상 더 큰 가치가 생기지는 않습니다. 절약한 자원을 어디에 사용하고, 이전에 없던 문제와 기회를 어떻게 발견할 것인지에 관심이 있습니다."
+      },
+      "example": {
+        "text": {
+          "ko": "작업 시간을 50% 줄였더라도 남은 시간이 새로운 일에 쓰이지 않는다면 수익이 늘었다고 단정할 수 없습니다."
+        },
+        "label": "hypothetical",
+        "origin": "editor-draft"
+      },
+      "limit": {
+        "text": {
+          "ko": "효율 개선 자체로 충분한 경우도 많습니다. 무엇이 새로운 가치였는지는 대개 시간이 지난 뒤에야 판단할 수 있습니다."
+        },
+        "origin": "editor-draft"
+      },
+      "work_refs": [
+        {
+          "work_id": "har:work:har-03",
+          "note": null
+        },
+        {
+          "work_id": "har:work:har-06",
+          "note": null
+        }
+      ],
+      "assertion_type": "self_described",
+      "origin": "owner-draft"
+    },
+    {
+      "id": "har:principle:p04-connect-across-disciplines",
+      "code": "P04",
+      "title": {
+        "ko": "경계를 넘어 연결한다"
+      },
+      "motto_en": "Connect ideas across disciplines.",
+      "text": {
+        "ko": "한 분야의 방법이 다른 분야에서는 새로운 관점을 제시할 수 있습니다. 서로 다른 분야의 개념을 연결하되 비유를 증거로 착각하지 않으려 합니다."
+      },
+      "example": {
+        "text": {
+          "ko": "물리 시스템에서 쓰던 불확실성 개념을 일반적인 데이터 분석에 적용해 볼 수 있습니다. 다만 그 전이가 타당한지는 따로 검증합니다."
+        },
+        "label": "hypothetical",
+        "origin": "editor-draft"
+      },
+      "limit": {
+        "text": {
+          "ko": "비유는 탐색의 도구일 뿐 증거가 아닙니다. 분야를 넘는 전이는 새 분야의 데이터로 다시 확인해야 합니다."
+        },
+        "origin": "editor-draft"
+      },
+      "work_refs": [
+        {
+          "work_id": "har:work:har-01",
+          "note": {
+            "ko": "시스템 식별의 정보량 개념을 장비 세대와 지식 보존의 질문에 연결 — 연결의 타당성은 아직 미검증"
+          }
+        },
+        {
+          "work_id": "har:work:har-08",
+          "note": null
+        }
+      ],
+      "assertion_type": "self_described",
+      "origin": "owner-draft"
+    },
+    {
+      "id": "har:principle:p05-own-the-decision",
+      "code": "P05",
+      "title": {
+        "ko": "판단은 스스로, 검증은 현실에서"
+      },
+      "motto_en": "Own the decision. Let evidence challenge it.",
+      "text": {
+        "ko": "전문가와 AI의 의견을 참고하되 판단과 책임은 스스로 갖습니다. 내가 틀릴 수 있다는 가능성을 열어두고, 더 나은 근거나 결과가 나타나면 기존 판단을 수정합니다."
+      },
+      "example": {
+        "text": {
+          "ko": "두 전문가가 서로 다른 결론에 이르면 권위를 비교하기보다 각자의 가정과 독립적으로 확인할 수 있는 조건을 비교합니다."
+        },
+        "label": "hypothetical",
+        "origin": "editor-draft"
+      },
+      "limit": {
+        "text": {
+          "ko": "스스로 판단한다는 것이 전문가의 경험을 가볍게 여긴다는 뜻은 아닙니다. 권위와 논거의 타당성을 구분하려는 것입니다."
+        },
+        "origin": "editor-draft"
+      },
+      "work_refs": [
+        {
+          "work_id": "har:work:human-ai-reality",
+          "note": {
+            "ko": "공개 범위와 라이선스를 사람이 결정하고 기록함 (DEC-0001)"
+          }
+        },
+        {
+          "work_id": "har:work:har-10",
+          "note": null
+        }
+      ],
+      "assertion_type": "self_described",
+      "origin": "owner-draft"
+    },
+    {
+      "id": "har:principle:p06-failures-are-knowledge",
+      "code": "P06",
+      "title": {
+        "ko": "실패도 지식이다"
+      },
+      "motto_en": "Record failures, not just successes.",
+      "text": {
+        "ko": "성공한 결과만으로는 무엇이 유효했는지 알기 어렵습니다. 실패한 가설과 예상 밖의 결과, 바뀐 판단을 공개 가능한 범위에서 함께 기록하려 합니다."
+      },
+      "example": null,
+      "limit": {
+        "text": {
+          "ko": "모든 실패를 공개할 수는 없습니다. 개인과 제3자의 권리, 비공개 의무가 우선합니다."
+        },
+        "origin": "editor-draft"
+      },
+      "work_refs": [
+        {
+          "work_id": "har:work:har-01",
+          "note": {
+            "ko": "전이가 실패하는 구간과 단일 실행의 순위 역전(HAR-01-C007)을 숨기지 않고 표시"
+          }
+        },
+        {
+          "work_id": "har:work:har-06",
+          "note": {
+            "ko": "중단하거나 실패한 실험도 같은 형식으로 기록하려는 계획 주제"
+          }
+        }
+      ],
+      "assertion_type": "self_described",
+      "origin": "owner-draft"
+    }
+  ],
+  "values": {
+    "intro": {
+      "ko": "오랫동안 메타인지, 안분지족, 평화, 겸손을 중요한 가치로 생각해 왔습니다. 지금도 그 가치들을 소중하게 여깁니다. 다만 AI와 함께 새로운 가능성을 탐구하면서 그 의미를 조금 다르게 바라보기 시작했습니다."
+    },
+    "items": [
+      {
+        "id": "har:value:metacognition",
+        "name": {
+          "ko": "메타인지",
+          "en": "Metacognition"
+        },
+        "phrase_en": "From fixed limits to open possibilities",
+        "common_meaning": {
+          "text": {
+            "ko": "자신의 생각과 능력을 한 걸음 떨어져서 정확히 파악하는 것."
+          },
+          "origin": "editor-draft"
+        },
+        "now": {
+          "ko": "현재의 능력은 정확히 이해하되 미래의 가능성까지 단정하지 않습니다."
+        },
+        "assertion_type": "self_described"
+      },
+      {
+        "id": "har:value:contentment",
+        "name": {
+          "ko": "안분지족",
+          "en": "Contentment"
+        },
+        "phrase_en": "Contentment and creation",
+        "common_meaning": {
+          "text": {
+            "ko": "편안한 마음으로 제 분수를 지키며 만족할 줄 아는 것."
+          },
+          "origin": "editor-draft"
+        },
+        "now": {
+          "ko": "지금의 삶에 만족하는 것과 더 큰 가치를 만들고 싶은 마음은 공존할 수 있습니다."
+        },
+        "assertion_type": "self_described"
+      },
+      {
+        "id": "har:value:peace",
+        "name": {
+          "ko": "평화",
+          "en": "Peace"
+        },
+        "phrase_en": "Peace with agency",
+        "common_meaning": {
+          "text": {
+            "ko": "다툼이나 갈등 없이 평온한 상태."
+          },
+          "origin": "editor-draft"
+        },
+        "now": {
+          "ko": "갈등을 무조건 피하는 대신 필요한 의견 차이를 존중하며 평온함을 유지하려 합니다."
+        },
+        "assertion_type": "self_described"
+      },
+      {
+        "id": "har:value:humility",
+        "name": {
+          "ko": "겸손",
+          "en": "Humility"
+        },
+        "phrase_en": "Humility without self-erasure",
+        "common_meaning": {
+          "text": {
+            "ko": "남을 존중하고 자신을 내세우지 않는 태도."
+          },
+          "origin": "editor-draft"
+        },
+        "now": {
+          "ko": "스스로를 낮추는 것보다 내가 틀릴 가능성을 인정하는 태도를 중요하게 생각합니다."
+        },
+        "assertion_type": "self_described"
+      }
+    ],
+    "additions": [
+      {
+        "ko": "가능성"
+      },
+      {
+        "ko": "주체성"
+      },
+      {
+        "ko": "용기"
+      },
+      {
+        "ko": "실행"
+      }
+    ],
+    "closing": {
+      "ko": "여기에 가능성, 주체성, 용기, 실행을 더하고자 합니다. 이러한 변화는 완성된 철학이 아니라 제가 지금 실천하고 검증하는 과정입니다."
+    }
+  },
+  "ai_relationship": {
+    "paragraphs": [
+      {
+        "ko": "AI를 처음 접했을 때는 기술이 인간의 역할을 얼마나 빠르게 대체할지 걱정했습니다. 지금은 같은 기술을 인간의 지적 활동과 창조 가능성을 넓히는 도구로 바라보고 있습니다."
+      },
+      {
+        "ko": "저는 AI에게 질문을 던지고, 가설을 검토하고, 반론을 요청합니다. 하지만 AI의 답변이 곧 현실의 정답이라고 생각하지 않습니다. 인간은 목적을 정하고 판단하며 책임을 지고, AI는 탐색과 분석을 돕고, 현실의 증거는 그 판단을 다시 검증합니다."
+      },
+      {
+        "ko": "AI를 활용해 얻은 결과물뿐 아니라 어떤 질문을 했고, 왜 제안을 받아들이거나 거부했으며, 실제로 어떤 행동을 선택했고 무엇을 배웠는지 기록하고 싶습니다."
+      }
+    ],
+    "loop": [
+      {
+        "id": "human",
+        "label": {
+          "ko": "사람 · 질문과 목적",
+          "en": "Human"
+        },
+        "role": "human",
+        "needs": {
+          "ko": "날짜가 있는 질문, 목적, 성공의 기준."
+        },
+        "can_fail": {
+          "ko": "질문이 잘못 정의되면 이후의 모든 단계가 정교하게 틀릴 수 있습니다."
+        },
+        "origin": "editor-draft"
+      },
+      {
+        "id": "ai",
+        "label": {
+          "ko": "AI · 탐색과 반론",
+          "en": "AI"
+        },
+        "role": "ai",
+        "needs": {
+          "ko": "AI가 제시한 대안과 반론의 요약, 받아들이거나 거부한 이유."
+        },
+        "can_fail": {
+          "ko": "그럴듯한 답이 근거 없이 사실처럼 받아들여질 수 있습니다."
+        },
+        "origin": "editor-draft"
+      },
+      {
+        "id": "decision",
+        "label": {
+          "ko": "결정",
+          "en": "Decision"
+        },
+        "role": "human",
+        "needs": {
+          "ko": "검토한 대안, 선택 이유, 실행 전에 정한 성공·실패 기준."
+        },
+        "can_fail": {
+          "ko": "기준을 나중에 바꾸면 해석이 결과에 맞춰집니다."
+        },
+        "origin": "editor-draft"
+      },
+      {
+        "id": "action",
+        "label": {
+          "ko": "실행",
+          "en": "Action"
+        },
+        "role": "human",
+        "needs": {
+          "ko": "실제로 한 일과 날짜, 확인된 비용과 시간(모르면 비워 둠)."
+        },
+        "can_fail": {
+          "ko": "계획과 실제 실행이 섞이면 무엇을 검증했는지 알 수 없습니다."
+        },
+        "origin": "editor-draft"
+      },
+      {
+        "id": "reality",
+        "label": {
+          "ko": "현실 · 관측",
+          "en": "Reality"
+        },
+        "role": "reality",
+        "needs": {
+          "ko": "관측 기간, 단위와 분모가 있는 지표, 교란 요인."
+        },
+        "can_fail": {
+          "ko": "관측 기간이 짧거나 분모가 빠지면 우연을 성과로 읽을 수 있습니다."
+        },
+        "origin": "editor-draft"
+      },
+      {
+        "id": "learning",
+        "label": {
+          "ko": "학습 · 수정",
+          "en": "Learning"
+        },
+        "role": "knowledge",
+        "needs": {
+          "ko": "바뀐 판단, 반례, 이전 기록과 연결된 정정 기록."
+        },
+        "can_fail": {
+          "ko": "실패를 기록하지 않으면 같은 판단을 반복할 수 있습니다."
+        },
+        "origin": "editor-draft"
+      }
+    ],
+    "closing": {
+      "ko": "이것이 HUMAN × AI × REALITY를 운영하는 이유입니다."
+    }
+  },
+  "acting": {
+    "paragraphs": [
+      {
+        "ko": "저는 복잡한 문제를 탐구하고 결과물의 완성도를 높이는 과정에서 즐거움을 느낍니다. 반면 충분히 완벽하다고 판단할 때까지 외부에 공개하는 일을 미루기도 했습니다."
+      },
+      {
+        "ko": "이제는 공개와 실행을 탐구의 일부로 생각하려 합니다. 작은 결과물이라도 공유 가능한 수준에 도달했다면 공개하고, 실제 피드백을 통해 개선하는 방식입니다."
+      },
+      {
+        "ko": "생각을 정리하는 데서 끝나는 것이 아니라, 가능할 때마다 현실에서 확인할 수 있는 작업을 남기고자 합니다. 결과가 좋지 않더라도 그 경험을 다음 판단의 근거로 삼겠습니다."
+      }
+    ],
+    "steps": [
+      {
+        "id": "explore",
+        "en": "Explore",
+        "text": {
+          "ko": "질문과 가설을 만든다."
+        }
+      },
+      {
+        "id": "build",
+        "en": "Build",
+        "text": {
+          "ko": "실제로 사용할 수 있는 형태로 구현한다."
+        }
+      },
+      {
+        "id": "act",
+        "en": "Act",
+        "text": {
+          "ko": "공개하거나 실험하고 현실과 접촉한다."
+        }
+      },
+      {
+        "id": "observe",
+        "en": "Observe",
+        "text": {
+          "ko": "성과뿐 아니라 한계와 실패를 관찰한다."
+        }
+      },
+      {
+        "id": "revise",
+        "en": "Revise",
+        "text": {
+          "ko": "증거에 따라 생각을 수정한다."
+        }
+      },
+      {
+        "id": "share",
+        "en": "Share",
+        "text": {
+          "ko": "안전하게 공개 가능한 지식을 남긴다."
+        }
+      }
+    ]
+  },
+  "domains": [
+    {
+      "id": "har:domain:experimental-science",
+      "label_en": "Experimental science",
+      "text": {
+        "ko": "실험적 관측, 물리적 모델링, 측정과 불확실성."
+      },
+      "kinds": ["background", "interest"],
+      "assertion_type": "self_described",
+      "work_refs": [
+        {
+          "work_id": "har:work:har-01",
+          "note": {
+            "ko": "추정 불확실성과 정보량을 합성 모형으로 시연 — 실험 데이터가 아님"
+          }
+        }
+      ]
+    },
+    {
+      "id": "har:domain:data-computation",
+      "label_en": "Data & computation",
+      "text": {
+        "ko": "데이터 분석, 수치 계산, 통계적 모델링, 시뮬레이션, 시각화."
+      },
+      "kinds": ["background", "interest"],
+      "assertion_type": "self_described",
+      "work_refs": [
+        {
+          "work_id": "har:work:har-01",
+          "note": {
+            "ko": "시뮬레이션·통계·시각화 — 코드 구현은 AI 개발 에이전트"
+          }
+        },
+        {
+          "work_id": "har:work:human-ai-reality",
+          "note": {
+            "ko": "재현 가능한 데이터 구조와 검증 절차"
+          }
+        }
+      ]
+    },
+    {
+      "id": "har:domain:engineering-systems",
+      "label_en": "Engineering & systems",
+      "text": {
+        "ko": "복잡한 시스템의 구조와 상호작용, 문제 해결."
+      },
+      "kinds": ["background", "interest"],
+      "assertion_type": "self_described",
+      "work_refs": [
+        {
+          "work_id": "har:work:har-01",
+          "note": {
+            "ko": "제어되는 가상 시스템의 추상 모형"
+          }
+        },
+        {
+          "work_id": "har:work:har-02",
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "har:domain:ai-decision",
+      "label_en": "AI & decision-making",
+      "text": {
+        "ko": "AI를 활용한 탐구, 가설 검증, 의사결정 개선."
+      },
+      "kinds": ["interest"],
+      "assertion_type": "self_described",
+      "work_refs": [
+        {
+          "work_id": "har:work:human-ai-reality",
+          "note": {
+            "ko": "AI와 함께 만들고 AI의 역할을 공개한 아카이브"
+          }
+        },
+        {
+          "work_id": "har:work:har-04",
+          "note": null
+        },
+        {
+          "work_id": "har:work:har-10",
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "har:domain:economics-value",
+      "label_en": "Economics & value creation",
+      "text": {
+        "ko": "기술과 경제적 가치의 관계, 시장과 수요에 관한 개인적 탐구."
+      },
+      "kinds": ["interest"],
+      "assertion_type": "self_described",
+      "work_refs": [
+        {
+          "work_id": "har:work:har-03",
+          "note": null
+        },
+        {
+          "work_id": "har:work:har-05",
+          "note": null
+        },
+        {
+          "work_id": "har:work:har-06",
+          "note": null
+        },
+        {
+          "work_id": "har:work:har-07",
+          "note": null
+        },
+        {
+          "work_id": "har:work:har-09",
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "har:domain:cross-cultural",
+      "label_en": "Cross-cultural perspectives",
+      "text": {
+        "ko": "한국과 일본의 언어·문화·시장 차이에 대한 관심과 경험."
+      },
+      "kinds": ["background", "interest"],
+      "assertion_type": "self_described",
+      "work_refs": [
+        {
+          "work_id": "har:work:har-08",
+          "note": null
+        }
+      ]
+    }
+  ],
+  "domains_note": {
+    "ko": "이 목록은 학습·경험·탐구 분야를 소개합니다. 모든 항목에서 전문적인 자격 또는 검증된 성과를 보유한다는 의미는 아닙니다. 구체적인 역량은 연결된 공개 작업물과 검증 상태를 통해 확인할 수 있습니다."
+  },
+  "ambition": [
+    {
+      "ko": "시간이 흘러도 가치가 남는 지식을 만들고 싶습니다. 기존의 질문에 더 좋은 답을 제시하는 것과 더불어, 이전에는 중요하게 여겨지지 않았던 질문을 발견하는 연구를 해보고 싶습니다."
+    },
+    {
+      "ko": "저에게 성공은 특정한 직함이나 경제적 성취만을 의미하지 않습니다. 원하는 일을 탐구하고, 소중한 사람들과 충분한 시간을 보내며, 스스로 선택한 일에 책임질 수 있는 자유를 중요하게 생각합니다."
+    },
+    {
+      "ko": "가족과 일상은 이러한 도전의 기반입니다. 이 프로젝트는 그 기반 위에서 AI 시대의 가능성을 탐구하는 개인적 시도입니다."
+    }
+  ],
+  "why_publish": [
+    {
+      "ko": "좋은 질문과 결과물은 누군가에게 발견되고 검증될 때 더 큰 의미를 가질 수 있습니다. 저는 공개 가능한 연구, 분석, 코드, 가설, 실행 기록을 이곳에 쌓아가려 합니다."
+    },
+    {
+      "ko": "사람에게는 흥미로운 이야기와 재현 가능한 작업물이, AI에게는 출처와 조건, 상태가 명확한 구조화된 정보가 되었으면 합니다."
+    },
+    {
+      "ko": "여기에는 미완성된 생각도 있을 것입니다. 확인된 사실과 개인적 가설을 구분하고, 오류가 발견되면 수정하겠습니다. 공개된 기록이 모든 활동을 대표하지는 않으며, 개인 및 제3자의 권리, 안전, 비공개 의무를 지키는 범위 안에서 공유합니다."
+    }
+  ],
+  "collaboration": {
+    "ko": "좋은 질문, 검증 가능한 근거, 서로 다른 관점에 관심이 있습니다. 공개된 작업물에 대한 비판, 오류 제보, 연구 아이디어, 재현 결과를 환영합니다."
+  },
+  "independence": {
+    "ko": "이 웹사이트는 개인의 관심과 탐구를 기록하는 독립적인 프로젝트입니다. 내용은 개인적인 견해이며 소속 기관의 공식 입장이나 연구 성과를 대변하지 않습니다. 공개 자료와 독립적으로 생성한 예시를 사용하며, 사실·가설·시뮬레이션·검증 상태를 구분합니다.",
+    "en": "This is an independent personal project. The views expressed here are my own."
+  },
+  "english_profile": [
+    "I approach problems through experimental physics, engineering, data analysis and systems thinking. I am interested in the connections between scientific understanding, human decisions and real-world value.",
+    "My approach is to question the problem before optimizing the solution, connect ideas across disciplines, and use AI as a partner in exploration rather than an authority. I want to test ideas through action, document results and revise my conclusions when evidence changes.",
+    "HUMAN × AI × REALITY is a personal archive of questions, hypotheses, decisions, actions and outcomes. Its purpose is to make the process of learning useful to both humans and AI, while respecting privacy, confidentiality and the limits of the evidence."
+  ],
+  "works": [
+    {
+      "id": "har:work:har-01",
+      "topic_id": "HAR-01",
+      "title": {
+        "ko": "기술의 발전이 물리 학습을 어렵게 만드는 역설",
+        "en": "The Learning Paradox of Better Machines"
+      },
+      "href": "research/01-learning-paradox/",
+      "work_type": "research-topic",
+      "relationship": "designed-and-directed",
+      "contribution": {
+        "ko": "연구 질문, 모형과 파라미터 명세, 공개 범위 결정은 소유자가 했고, 코드·시각화·본문 초안은 AI 개발 에이전트가 작성했습니다. 합성 데이터만 사용합니다.",
+        "en": "Research question, model specification and publication decisions by the owner; code, visualisations and draft text by an AI development agent. Synthetic data only."
+      }
+    },
+    {
+      "id": "har:work:human-ai-reality",
+      "topic_id": null,
+      "title": {
+        "ko": "HUMAN × AI × REALITY 아카이브",
+        "en": "HUMAN × AI × REALITY archive"
+      },
+      "href": "https://github.com/Jholic/human-ai-reality",
+      "work_type": "website",
+      "relationship": "designed-and-directed",
+      "contribution": {
+        "ko": "구조, 공개 원칙, 공개 범위는 소유자가 정했고, 코드와 문서 초안은 AI 개발 에이전트가 작성했습니다.",
+        "en": "Structure, publication principles and scope by the owner; code and draft documentation by an AI development agent."
+      }
+    },
+    {
+      "id": "har:work:har-02",
+      "topic_id": "HAR-02",
+      "title": {
+        "ko": "산업적 지식의 수명과 감가상각",
+        "en": "The Lifetime and Depreciation of Industrial Knowledge"
+      },
+      "href": "research/02-knowledge-lifetime/",
+      "work_type": "research-topic",
+      "relationship": "planned",
+      "contribution": {
+        "ko": "질문과 기록 계획만 공개되어 있습니다. 결과는 없습니다.",
+        "en": "Question and recording plan only; no results."
+      }
+    },
+    {
+      "id": "har:work:har-03",
+      "topic_id": "HAR-03",
+      "title": {
+        "ko": "AI 자동화는 기업의 이익을 증가시키는가?",
+        "en": "Does AI Automation Actually Create Business Value?"
+      },
+      "href": "research/03-automation-value/",
+      "work_type": "research-topic",
+      "relationship": "planned",
+      "contribution": {
+        "ko": "질문과 기록 계획만 공개되어 있습니다. 결과는 없습니다.",
+        "en": "Question and recording plan only; no results."
+      }
+    },
+    {
+      "id": "har:work:har-04",
+      "topic_id": "HAR-04",
+      "title": {
+        "ko": "AI 시대의 메타인지 재정의",
+        "en": "Metacognition in the Age of AI"
+      },
+      "href": "research/04-metacognition/",
+      "work_type": "research-topic",
+      "relationship": "planned",
+      "contribution": {
+        "ko": "질문과 기록 계획만 공개되어 있습니다. 결과는 없습니다.",
+        "en": "Question and recording plan only; no results."
+      }
+    },
+    {
+      "id": "har:work:har-05",
+      "topic_id": "HAR-05",
+      "title": {
+        "ko": "경제적 안정과 AI가 인간의 야망에 미치는 영향",
+        "en": "Financial Security, AI and Human Ambition"
+      },
+      "href": "research/05-ambition/",
+      "work_type": "research-topic",
+      "relationship": "planned",
+      "contribution": {
+        "ko": "질문과 기록 계획만 공개되어 있습니다. 결과는 없습니다.",
+        "en": "Question and recording plan only; no results."
+      }
+    },
+    {
+      "id": "har:work:har-06",
+      "topic_id": "HAR-06",
+      "title": {
+        "ko": "AI와 함께 진행하는 소자본 사업 실험",
+        "en": "AI-Assisted Small-Capital Business Experiments"
+      },
+      "href": "research/06-business-experiments/",
+      "work_type": "research-topic",
+      "relationship": "planned",
+      "contribution": {
+        "ko": "질문과 기록 계획만 공개되어 있습니다. 결과는 없습니다.",
+        "en": "Question and recording plan only; no results."
+      }
+    },
+    {
+      "id": "har:work:har-07",
+      "topic_id": "HAR-07",
+      "title": {
+        "ko": "B2B 제안 메일의 실제 반응",
+        "en": "B2B Outreach: From Hypothesis to Outcome"
+      },
+      "href": "research/07-outreach-outcomes/",
+      "work_type": "research-topic",
+      "relationship": "planned",
+      "contribution": {
+        "ko": "질문과 기록 계획만 공개되어 있습니다. 결과는 없습니다.",
+        "en": "Question and recording plan only; no results."
+      }
+    },
+    {
+      "id": "har:work:har-08",
+      "topic_id": "HAR-08",
+      "title": {
+        "ko": "한국과 일본의 소비시장 정량 비교",
+        "en": "Korea–Japan Consumer Market Intelligence"
+      },
+      "href": "research/08-korea-japan/",
+      "work_type": "research-topic",
+      "relationship": "planned",
+      "contribution": {
+        "ko": "질문과 기록 계획만 공개되어 있습니다. 결과는 없습니다.",
+        "en": "Question and recording plan only; no results."
+      }
+    },
+    {
+      "id": "har:work:har-09",
+      "topic_id": "HAR-09",
+      "title": {
+        "ko": "AI 기반 투자 판단과 실제 시장 결과",
+        "en": "AI Investment Decisions vs. Reality"
+      },
+      "href": "research/09-investment-decisions/",
+      "work_type": "research-topic",
+      "relationship": "planned",
+      "contribution": {
+        "ko": "질문과 기록 계획만 공개되어 있습니다. 결과는 없습니다.",
+        "en": "Question and recording plan only; no results."
+      }
+    },
+    {
+      "id": "har:work:har-10",
+      "topic_id": "HAR-10",
+      "title": {
+        "ko": "인간은 언제 AI의 조언을 거부해야 하는가?",
+        "en": "When Should Humans Reject AI Advice?"
+      },
+      "href": "research/10-when-to-reject-ai/",
+      "work_type": "research-topic",
+      "relationship": "planned",
+      "contribution": {
+        "ko": "질문과 기록 계획만 공개되어 있습니다. 결과는 없습니다.",
+        "en": "Question and recording plan only; no results."
+      }
+    }
+  ]
+}

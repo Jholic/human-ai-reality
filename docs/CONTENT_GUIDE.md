@@ -66,3 +66,28 @@ centre until a position is added — the list view always includes them.
 
 An `.mdx` topic can import components (see `01-learning-paradox.mdx`). Put simulation code in `src/lib/simulation/`,
 make the static numbers come from the same functions at build time, and add unit tests for every number a claim states.
+
+## The public profile (About page)
+
+`/about/`, `/knowledge/profile.md` and `/knowledge/profile.json` are generated from **one file**: `src/data/profile.json`
+(schema `Profile` in `src/lib/knowledge/schemas.ts`, published at `/knowledge/schema/profile.schema.json`).
+
+- Every statement is a self-description (`assertion_type: self_described`). `publicly_verified` is rejected until a public
+  source and check date are added to the schema.
+- Copy is tagged by origin: `owner-draft` (the owner's own wording) or `editor-draft` (written by the editor/AI agent and
+  approved by the owner before publication).
+- Work links state the relationship: `authored`, `designed-and-directed` (the owner set the question/specification; an AI agent
+  implemented it) or `planned` (not evidence). The build fails if a planned work points to a non-planned topic, if a domain is
+  marked `demonstrated` without an `authored` work, or if `display_name` is set while `disclosure.name` is `not-published`.
+- Counts on the page (loop records, Explore → Share) are computed from the records in `src/data`; they change only when real
+  records are added.
+- `review_status` is `candidate` until the owner approves; approval sets `owner-approved` and `last_reviewed`.
+
+### Never in this repository
+Private briefs, raw conversations, résumé details, employer or project names, family details and finances. Keep such material
+outside the repository folder (not only in `.gitignore`).
+
+### Local sensitive-term check
+`npm run verify:dist` also scans the build output and every tracked file for owner-specific sensitive terms, if a list exists at
+`../har-private/sensitive-terms.txt` (or the path in `HAR_PRIVATE_TERMS_FILE`). The list itself is private, so it is never
+committed and CI reports this check as skipped. One case-insensitive term per line; lines starting with `#` are comments.

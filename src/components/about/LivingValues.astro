@@ -1,0 +1,55 @@
+---
+import { loadKnowledge } from '../../lib/knowledge/validate';
+const p = loadKnowledge().profile;
+---
+
+<section class="section ab-values" aria-labelledby="values-title">
+  <div class="container">
+    <div class="readable">
+      <span class="eyebrow">The evolution of my values</span>
+      <h2 id="values-title">가치관의 변화</h2>
+      <p class="lede">{p.values.intro.ko}</p>
+    </div>
+    <p class="values-tools">
+      <button type="button" class="btn btn-sm" data-flip-all aria-pressed="false">
+        네 가치 모두 지금의 해석으로
+      </button>
+    </p>
+    <ul class="value-grid">
+      {p.values.items.map((v, i) => (
+        <li class="value-card" data-card style={`--i:${i}`}>
+          <div class="vc-inner">
+            <div class="vc-face vc-then" data-face="then">
+              <p class="vc-k">기존의 의미 · 일반적 정의</p>
+              <h3>
+                {v.name.ko}{' '}
+                <span class="vc-en" lang="en">
+                  {v.name.en}
+                </span>
+              </h3>
+              <p>{v.common_meaning.text.ko}</p>
+            </div>
+            <div class="vc-face vc-now" data-face="now">
+              <p class="vc-k">지금의 해석</p>
+              <p class="vc-phrase" lang="en">
+                {v.phrase_en}
+              </p>
+              <p>{v.now.ko}</p>
+            </div>
+          </div>
+          <button type="button" class="vc-toggle" data-flip aria-pressed="false">
+            <span aria-hidden="true">↔</span> {v.name.ko}: 지금의 해석 보기
+          </button>
+        </li>
+      ))}
+    </ul>
+    <div class="additions" aria-label="더하고 싶은 가치" data-reveal>
+      {p.values.additions.map((a, i) => (
+        <span class="add-chip" style={`--i:${i}`}>
+          {a.ko}
+        </span>
+      ))}
+    </div>
+    <p class="readable values-closing">{p.values.closing.ko}</p>
+  </div>
+</section>

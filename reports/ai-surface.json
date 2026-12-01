@@ -10,8 +10,8 @@
         "method/index.html"
       ],
       "file_count": 3,
-      "bytes": 61466,
-      "characters": 43099,
+      "bytes": 62564,
+      "characters": 43549,
       "questions_fully_answerable": 8,
       "facts_present": "19/19",
       "per_question": [
@@ -148,8 +148,8 @@
         "knowledge/topics/01-learning-paradox.md"
       ],
       "file_count": 2,
-      "bytes": 21911,
-      "characters": 21772,
+      "bytes": 22128,
+      "characters": 21989,
       "questions_fully_answerable": 8,
       "facts_present": "19/19",
       "per_question": [
@@ -287,8 +287,8 @@
         "knowledge/claims.jsonl"
       ],
       "file_count": 3,
-      "bytes": 72228,
-      "characters": 67909,
+      "bytes": 73317,
+      "characters": 68998,
       "questions_fully_answerable": 8,
       "facts_present": "19/19",
       "per_question": [

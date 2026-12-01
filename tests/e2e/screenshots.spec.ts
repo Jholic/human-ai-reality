@@ -53,6 +53,20 @@ for (const v of views) {
     await settle(page);
     await page.screenshot({ path: `${OUT}/research01-transfer-${v.name}.png` });
 
+    await page.goto('about/');
+    await settle(page);
+    await page.screenshot({ path: `${OUT}/about-top-${v.name}.png` });
+    await page.locator('#how-i-think').scrollIntoViewIfNeeded();
+    await page.locator('.pnode[data-select="P05"]').click();
+    await page.locator('#think-title').scrollIntoViewIfNeeded();
+    await settle(page);
+    await page.screenshot({ path: `${OUT}/about-principles-${v.name}.png` });
+    const flip = page.locator('.value-card [data-flip]').nth(1);
+    if (await flip.isVisible()) await flip.click();
+    await page.locator('#values-title').scrollIntoViewIfNeeded();
+    await settle(page);
+    await page.screenshot({ path: `${OUT}/about-values-${v.name}.png` });
+
     await page.goto('for-ai/');
     await settle(page);
     await page.screenshot({ path: `${OUT}/for-ai-${v.name}.png` });

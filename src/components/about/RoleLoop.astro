@@ -1,0 +1,122 @@
+---
+import { loadKnowledge } from '../../lib/knowledge/validate';
+import { loopRecords } from '../../lib/knowledge/profile';
+import { withBase } from '../../lib/paths';
+
+const kb = loadKnowledge();
+const p = kb.profile;
+const rec = loopRecords(kb);
+const W = 460;
+const H = 460;
+const C = { x: 230, y: 230 };
+const R = 165;
+const steps = p.ai_relationship.loop.map((s, i) => {
+  const a = ((-90 + i * 60) * Math.PI) / 180;
+  return { ...s, i, x: C.x + R * Math.cos(a), y: C.y + R * Math.sin(a), records: rec[s.id] ?? [] };
+});
+const roleName: Record<string, string> = { human: 'Human', ai: 'AI', reality: 'Reality', knowledge: 'Knowledge' };
+const roles = [
+  { id: 'human', title: 'Human', ko: '질문 · 가치 · 판단 · 책임', text: '인간은 목적을 정하고 판단하며 책임을 지고,' },
+  { id: 'ai', title: 'AI', ko: '조사 · 가설 · 반론 · 구현 보조', text: 'AI는 탐색과 분석을 돕고,' },
+  { id: 'reality', title: 'Reality', ko: '실험 · 관측 · 행동의 결과', text: '현실의 증거는 그 판단을 다시 검증합니다.' },
+];
+---
+
+<section class="section ab-loop" aria-labelledby="loop-title">
+  <div class="container">
+    <div class="readable">
+      <span class="eyebrow">My relationship with AI</span>
+      <h2 id="loop-title">AI와 나 — Human × AI × Reality</h2>
+      {p.ai_relationship.paragraphs.map((x) => (
+        <p>{x.ko}</p>
+      ))}
+    </div>
+    <ul class="roles">
+      {roles.map((r) => (
+        <li class={`role role-${r.id}`}>
+          <svg viewBox="0 0 40 40" class="role-icon" aria-hidden="true">
+            {r.id === 'human' && (
+              <>
+                <circle cx="20" cy="13" r="7" />
+                <path d="M7 36c1.5-8 7-12 13-12s11.5 4 13 12" />
+              </>
+            )}
+            {r.id === 'ai' && (
+              <>
+                <circle cx="20" cy="8" r="4" />
+                <circle cx="8" cy="30" r="4" />
+                <circle cx="32" cy="30" r="4" />
+                <path d="M20 12 9.5 26.5M20 12l10.5 14.5M12 30h16" />
+              </>
+            )}
+            {r.id === 'reality' && (
+              <>
+                <path d="M5 34h30M8 30l7-10 6 5 9-14" />
+                <circle cx="30" cy="11" r="3" />
+              </>
+            )}
+          </svg>
+          <h3 lang="en">{r.title}</h3>
+          <p class="role-ko">{r.ko}</p>
+          <p class="small muted">{r.text}</p>
+        </li>
+      ))}
+    </ul>
+    <div class="loop-grid">
+      <div class="loop-map" data-select-group="loop" data-default="decision">
+        <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+          <circle cx={C.x} cy={C.y} r={R} class="loop-path"></circle>
+          <circle cx={C.x} cy={C.y} r="6" class="loop-runner deco"></circle>
+        </svg>
+        <p class="loop-center" lang="en">
+          Human → AI → Decision → Action → Reality → Learning
+        </p>
+        {steps.map((s) => (
+          <button
+            type="button"
+            class={`lnode role-${s.role}`}
+            style={`left:${((s.x / W) * 100).toFixed(2)}%;top:${((s.y / H) * 100).toFixed(2)}%`}
+            data-select={s.id}
+            data-for="loop"
+            aria-pressed="false"
+            aria-controls={`step-${s.id}`}
+          >
+            <span lang="en">{s.label.en}</span>
+            <small class="num">{s.records.length}</small>
+          </button>
+        ))}
+      </div>
+      <div class="loop-panels">
+        {steps.map((s) => (
+          <article class="loop-panel panel" id={`step-${s.id}`} data-panel={s.id} data-for="loop">
+            <p class="small muted" lang="en">
+              {roleName[s.role]} · step {s.i + 1} / 6
+            </p>
+            <h3>{s.label.ko}</h3>
+            <dl>
+              <dt>남겨야 할 기록</dt>
+              <dd>{s.needs.ko}</dd>
+              <dt>실패할 수 있는 방식</dt>
+              <dd>{s.can_fail.ko}</dd>
+              <dt>이 아카이브의 실제 기록</dt>
+              <dd>
+                {s.records.length ? (
+                  <ul>
+                    {s.records.map((r) => (
+                      <li>
+                        <a href={withBase(r.href)}>{r.id}</a> <span class="small muted">{r.label}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <span class="method-tag">방법론 · 아직 실제 기록 없음</span>
+                )}
+              </dd>
+            </dl>
+          </article>
+        ))}
+      </div>
+    </div>
+    <p class="loop-closing">{p.ai_relationship.closing.ko}</p>
+  </div>
+</section>

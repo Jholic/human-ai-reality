@@ -78,3 +78,16 @@ PRNG, seed rule, params, code path, schema link — required for synthetic evide
 Project metadata, licences, crawler policy, the 10 topics (status, paths, claim count), paths of every record file,
 experiments, schemas, and `files[]` with `path`, `media_type`, `bytes` and `sha256` of every machine file except
 `index.json` itself. `build.commit` is the Git commit when built in GitHub Actions.
+
+## Profile (`/knowledge/profile.json`, source `src/data/profile.json`)
+`id` (`har:person:author`), `type` (`PersonProfile`), `display_name` (omitted while the name is not published), `revision`,
+`review_status` (`candidate`, `owner-approved`), `last_reviewed`, `disclosure` (name, employer, affiliation and degree details,
+contact, photo), `hero` (eyebrow, headline ko/en, subtitle, intro, five `concepts` linked to domains), `who_i_am`,
+`principles[]` (`id`, `code` P01–P06, title, `motto_en`, text, optional hypothetical `example`, `limit`, `work_refs`,
+`assertion_type`, `origin`), `values` (four items with `common_meaning` and `now`, `additions`, `closing`),
+`ai_relationship` (paragraphs and the six-step `loop` with `needs` and `can_fail`), `acting` (paragraphs and six steps),
+`domains[]` (`label_en`, text, `kinds` background/interest/demonstrated, `work_refs`), `domains_note`, `ambition`,
+`why_publish`, `collaboration`, `independence`, `english_profile`, `works[]` (`id`, `topic_id`, title, `href`, `work_type`,
+`relationship`, `contribution`). The exported JSON adds each work's current `status` and `url`, `loop_records` and
+`acting_counts`, all computed from the records. Text objects are `{ "ko": ..., "en"?: ... }`; English appears only where an
+English original exists.

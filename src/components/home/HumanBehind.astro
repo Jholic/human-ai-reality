@@ -1,0 +1,62 @@
+---
+import { loadKnowledge } from '../../lib/knowledge/validate';
+import { withBase } from '../../lib/paths';
+const p = loadKnowledge().profile;
+---
+
+<section class="section-tight human-behind" aria-labelledby="hb-title">
+  <div class="container">
+    <a class="hb-card panel" href={withBase('about/')} data-reveal>
+      <span class="eyebrow" lang="en">
+        {p.hero.eyebrow}
+      </span>
+      <h2 id="hb-title">
+        <span lang="en">{p.hero.headline.en}</span>
+        <span class="hb-ko">{p.hero.headline.ko}</span>
+      </h2>
+      <p class="muted">질문을 만드는 방식, 판단의 원칙, 가치의 변화, 그리고 그것이 실제 작업물과 어떻게 연결되는지.</p>
+      <span class="hb-more">
+        About 페이지로 <span aria-hidden="true">→</span>
+      </span>
+    </a>
+  </div>
+</section>
+
+<style>
+  .human-behind {
+    border-top: 1px solid var(--line-soft);
+  }
+  .hb-card {
+    display: grid;
+    gap: 0.4rem;
+    padding: clamp(22px, 4vw, 44px);
+    text-decoration: none;
+    color: var(--text);
+    background: radial-gradient(600px 260px at 90% 0%, color-mix(in srgb, var(--human) 10%, transparent), transparent 70%), var(--panel);
+    transition:
+      border-color 200ms,
+      transform 200ms var(--ease);
+  }
+  .hb-card:hover {
+    border-color: var(--human);
+    transform: translateY(-2px);
+  }
+  h2 {
+    display: grid;
+    gap: 0.3rem;
+    margin: 0;
+    font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.4rem);
+  }
+  .hb-ko {
+    font-size: 0.6em;
+    color: var(--text-2);
+  }
+  p {
+    margin: 0.4rem 0;
+    max-width: 70ch;
+  }
+  .hb-more {
+    color: var(--human);
+    font-weight: 700;
+  }
+</style>

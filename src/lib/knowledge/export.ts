@@ -16,6 +16,7 @@ import { GENERATOR_VERSION } from '../simulation/linear';
 import { loadKnowledge, type KnowledgeBundle } from './validate';
 import * as S from './schemas';
 import type { TopicRecord } from './schemas';
+import { KIND_LABEL, RELATIONSHIP_LABEL, actingCounts, loopRecords, workById, workStatus } from './profile';
 
 export interface MachineFile {
   /** base-relative output path */
@@ -230,6 +231,113 @@ export function topicMarkdownText(t: TopicRecord, bundle: KnowledgeBundle): stri
 }
 
 /* ------------------------------------------------------------------ */
+/* Public profile (/about/)                                            */
+/* ------------------------------------------------------------------ */
+
+export function profileJsonObject(bundle: KnowledgeBundle) {
+  const p = bundle.profile;
+  const { display_name, ...rest } = p;
+  const loop = loopRecords(bundle);
+  return {
+    note: 'Self-described public profile. Statements are the author’s own descriptions (assertion_type self_described), not verified credentials. Work links state the relationship and the evidence status. No name, employer, affiliation details, photo or personal contact are published.',
+    ...(display_name ? { display_name } : {}),
+    ...rest,
+    page: absoluteUrl('about/'),
+    works: p.works.map((w) => ({ ...w, status: workStatus(w, bundle), url: resolveAbsolute(w.href) })),
+    loop_records: Object.fromEntries(Object.entries(loop).map(([k, v]) => [k, v.map((r) => ({ id: r.id, url: absoluteUrl(r.href) }))])),
+    acting_counts: actingCounts(bundle),
+  };
+}
+
+export function profileMarkdownText(bundle: KnowledgeBundle): string {
+  const p = bundle.profile;
+  const loop = loopRecords(bundle);
+  const counts = actingCounts(bundle);
+  const workLine = (id: string) => {
+    const w = workById(bundle, id)!;
+    return `${w.topic_id ?? w.id} (${w.relationship}; ${workStatus(w, bundle)})`;
+  };
+  const out: string[] = [];
+  out.push(`# Profile: the person behind Human × AI × Reality (${p.id})`);
+  out.push('');
+  out.push(
+    `> Self-described profile · revision ${p.revision} · review: ${p.review_status}${p.last_reviewed ? ` (last reviewed ${p.last_reviewed})` : ''}. ` +
+      'Statements are the author’s own descriptions, not verified credentials. Work links state relationship and status. ' +
+      'Name, employer, affiliation and degree details, photo and personal contact are not published.',
+  );
+  out.push('');
+  out.push('## Summary');
+  out.push(`${p.hero.headline.en} (${p.hero.headline.ko}) — ${p.hero.subtitle} (self-described).`);
+  out.push('');
+  p.english_profile.forEach((para) => {
+    out.push(para);
+    out.push('');
+  });
+  out.push('## Disclosure');
+  out.push(
+    `Name: ${p.disclosure.name}; employer: ${p.disclosure.employer}; affiliation and degree details: ${p.disclosure.affiliation_and_degree_details}; contact: ${p.disclosure.contact === 'issues-only' ? 'GitHub Issues only' : p.disclosure.contact}; photo: ${p.disclosure.photo}.`,
+  );
+  out.push('');
+  out.push('## Principles (self-described)');
+  for (const x of p.principles) {
+    out.push(`- **${x.code} ${x.motto_en}** — ${x.title.ko}: ${x.text.ko}`);
+    if (x.example) out.push(`  - Hypothetical example: ${x.example.text.ko}`);
+    out.push(`  - Limit: ${x.limit.text.ko}`);
+    if (x.work_refs.length) out.push(`  - Related works: ${x.work_refs.map((r) => workLine(r.work_id)).join(', ')}`);
+  }
+  out.push('');
+  out.push('## Values (self-described, reinterpreted)');
+  for (const v of p.values.items) out.push(`- ${v.name.ko} / ${v.name.en} — “${v.phrase_en}”: ${v.now.ko}`);
+  out.push(`- Values being added: ${p.values.additions.map((a) => a.ko).join(', ')}. ${p.values.closing.ko}`);
+  out.push('');
+  out.push('## Human × AI × Reality');
+  out.push(`Loop: ${p.ai_relationship.loop.map((l) => l.label.en).join(' → ')}.`);
+  out.push(
+    `Recorded so far: ${p.ai_relationship.loop.map((l) => `${l.label.en} ${(loop[l.id] ?? []).length}${(loop[l.id] ?? []).length ? ` (${(loop[l.id] ?? []).map((r) => r.id).join(', ')})` : ''}`).join('; ')}. Steps with 0 have no record yet; they describe a method, not a result.`,
+  );
+  out.push('');
+  out.push('## From thinking to acting');
+  out.push(
+    p.acting.steps
+      .map((st) => `${st.en}: ${st.text.ko} — ${counts[st.id]?.count ?? 0} ${counts[st.id]?.unit.en ?? ''}`)
+      .map((l) => `- ${l}`)
+      .join('\n'),
+  );
+  out.push('');
+  out.push('## Domains (self-described; not credentials)');
+  for (const d of p.domains) {
+    out.push(
+      `- **${d.label_en}** [${d.kinds.map((k) => KIND_LABEL[k]?.en ?? k).join(', ')}]: ${d.text.ko} Related works: ${d.work_refs.map((r) => workLine(r.work_id)).join(', ') || 'none yet'}.`,
+    );
+  }
+  out.push(`- Note: ${p.domains_note.ko}`);
+  out.push('');
+  out.push('## Works');
+  for (const w of p.works) {
+    out.push(
+      `- ${w.topic_id ?? w.id} — ${w.title.en ?? w.title.ko}: ${RELATIONSHIP_LABEL[w.relationship].en}; status ${workStatus(w, bundle)}. ${w.contribution.en ?? w.contribution.ko} ${resolveAbsolute(w.href)}`,
+    );
+  }
+  out.push('');
+  out.push('## Independence');
+  out.push(`${p.independence.en} ${p.independence.ko}`);
+  out.push('');
+  out.push('## Citation');
+  out.push(`Self-described profile of the author of Human × AI × Reality (${p.id}, revision ${p.revision}). ${absoluteUrl('about/')}`);
+  out.push('');
+  out.push('## Machine links');
+  out.push(
+    list([
+      `Page: ${absoluteUrl('about/')}`,
+      `JSON: ${absoluteUrl('knowledge/profile.json')}`,
+      `Index: ${absoluteUrl('knowledge/index.json')}`,
+      `Graph: ${absoluteUrl('knowledge/graph.json')}`,
+    ]),
+  );
+  return out.join('\n') + '\n';
+}
+
+/* ------------------------------------------------------------------ */
 /* Experiment 01 files                                                 */
 /* ------------------------------------------------------------------ */
 
@@ -332,7 +440,7 @@ function dataDictionary() {
 /* ------------------------------------------------------------------ */
 
 function graphObject(bundle: KnowledgeBundle) {
-  const nodes = [
+  const nodes: { id: string; type: string; label: string; status: string; url: string | null }[] = [
     ...bundle.topics.map((t) => ({ id: t.id, type: 'topic', label: t.title.en, status: t.status, url: absoluteUrl(topicPage(t.slug)) })),
     ...bundle.claims.map((c) => {
       const slug = bundle.topics.find((t) => t.id === c.topic_id)?.slug ?? '';
@@ -361,9 +469,70 @@ function graphObject(bundle: KnowledgeBundle) {
       e.source_ids.map((s) => ({ from: e.id, to: s, relation: 'cites', basis: 'record', direction: 'directed', rationale: null as string | null })),
     ),
   ];
+  const p = bundle.profile;
+  nodes.push(
+    {
+      id: p.id,
+      type: 'person',
+      label: 'Author of Human × AI × Reality (self-described profile; name not published)',
+      status: p.review_status,
+      url: absoluteUrl('about/'),
+    },
+    ...p.principles.map((x) => ({
+      id: x.id,
+      type: 'principle',
+      label: x.motto_en,
+      status: x.assertion_type,
+      url: absoluteUrl(`about/#${x.code.toLowerCase()}`),
+    })),
+    ...p.domains.map((d) => ({ id: d.id, type: 'domain', label: d.label_en, status: d.kinds.join('+'), url: absoluteUrl('about/#domains') })),
+    ...p.works
+      .filter((w) => !w.topic_id)
+      .map((w) => ({ id: w.id, type: 'work', label: w.title.en ?? w.title.ko, status: 'published', url: resolveAbsolute(w.href) })),
+  );
+  const target = (workId: string) => {
+    const w = p.works.find((x) => x.id === workId);
+    return w?.topic_id ?? workId;
+  };
+  edges.push(
+    ...p.principles.map((x) => ({
+      from: p.id,
+      to: x.id,
+      relation: 'self_describes',
+      basis: 'self-description',
+      direction: 'directed',
+      rationale: null as string | null,
+    })),
+    ...p.domains.map((d) => ({
+      from: p.id,
+      to: d.id,
+      relation: d.kinds.includes('background') ? 'self_describes_background_in' : 'interested_in',
+      basis: 'self-description',
+      direction: 'directed',
+      rationale: null as string | null,
+    })),
+    ...p.works.map((w) => ({
+      from: p.id,
+      to: target(w.id),
+      relation: w.relationship === 'planned' ? 'plans' : w.relationship.replace(/-/g, '_'),
+      basis: 'record',
+      direction: 'directed',
+      rationale: w.contribution.en ?? null,
+    })),
+    ...p.domains.flatMap((d) =>
+      d.work_refs.map((r) => ({
+        from: d.id,
+        to: target(r.work_id),
+        relation: 'related_work',
+        basis: 'editorial',
+        direction: 'directed',
+        rationale: r.note?.ko ?? null,
+      })),
+    ),
+  );
   return {
     schema_version: S.SCHEMA_VERSION,
-    note: 'Topic-to-topic edges are editorial relevance, not causal or scientific relationships. Other edges restate record fields.',
+    note: 'Topic-to-topic edges are editorial relevance, not causal or scientific relationships. Profile edges are self-descriptions, not verified credentials; "plans" edges are not evidence. Other edges restate record fields.',
     nodes,
     edges,
   };
@@ -383,6 +552,7 @@ const SCHEMAS: Record<string, z.ZodType> = {
   action: S.Action,
   outcome: S.Outcome,
   relation: S.Relation,
+  profile: S.Profile,
 };
 
 function schemaJson(name: string, schema: z.ZodType): string {
@@ -408,6 +578,7 @@ Content version ${SITE.contentVersion}; schema ${SITE.schemaVersion}. Code: MIT.
 - [Claims](${absoluteUrl('knowledge/claims.jsonl')}): Atomic claims linked to evidence.
 - [Experiments](${absoluteUrl(EXPERIMENT_DIR)}): Synthetic data, model and reproduction instructions.
 - [Timeline](${absoluteUrl('knowledge/events.jsonl')}): Published events only.
+- [Author profile](${absoluteUrl('knowledge/profile.md')}): Self-described profile of the archive's author; no name or employer is published; work links state relationship and status.
 
 ## Topics
 ${topics.join('\n')}
@@ -416,7 +587,7 @@ ${topics.join('\n')}
 - [Knowledge graph](${absoluteUrl('knowledge/graph.json')}): Topics, claims, evidence and sources with explicit edges.
 - [Evidence](${absoluteUrl('knowledge/evidence.json')}): Evidence records with method, origin and reproduction.
 - [Sources](${absoluteUrl('knowledge/sources.json')}): External references with verification notes and access level.
-- [JSON Schemas](${absoluteUrl('knowledge/schema/claim.schema.json')}): Record schemas (topic, claim, evidence, source, event, decision, action, outcome, relation).
+- [JSON Schemas](${absoluteUrl('knowledge/schema/claim.schema.json')}): Record schemas (topic, claim, evidence, source, event, decision, action, outcome, relation, profile).
 - [Guide for AI readers](${absoluteUrl('for-ai/')}): How to cite, epistemic labels and file descriptions.
 `;
 }
@@ -449,6 +620,18 @@ export function contentFiles(bundle: KnowledgeBundle): MachineFile[] {
       mediaType: 'application/json',
       description: 'Editorial topic relations with rationale',
       build: () => stableJson(bundle.relations),
+    },
+    {
+      path: 'knowledge/profile.md',
+      mediaType: 'text/markdown',
+      description: 'Self-described author profile (compact Markdown)',
+      build: () => profileMarkdownText(bundle),
+    },
+    {
+      path: 'knowledge/profile.json',
+      mediaType: 'application/json',
+      description: 'Self-described author profile with work links and record counts',
+      build: () => stableJson(profileJsonObject(bundle)),
     },
   ];
   for (const t of bundle.topics) {
@@ -559,6 +742,14 @@ export function indexObject(bundle: KnowledgeBundle) {
     actions: 'knowledge/actions.jsonl',
     outcomes: 'knowledge/outcomes.jsonl',
     graph: 'knowledge/graph.json',
+    profile: {
+      page: 'about/',
+      markdown: 'knowledge/profile.md',
+      json: 'knowledge/profile.json',
+      revision: bundle.profile.revision,
+      review_status: bundle.profile.review_status,
+      assertion_type: 'self_described',
+    },
     experiments: [{ topic_id: 'HAR-01', path: EXPERIMENT_DIR, model: `${EXPERIMENT_DIR}model.md` }],
     schemas: Object.keys(SCHEMAS).map((n) => `knowledge/schema/${n}.schema.json`),
     files,

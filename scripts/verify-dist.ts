@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { execFileSync } from 'node:child_process';
 import { BASE_PATH, SITE_ORIGIN } from '../site.config';
 import { assertStrictJson } from '../src/lib/json';
 
@@ -195,6 +196,40 @@ for (const f of textual) {
   // Data files must never carry non-finite numbers; HTML must not render them as values.
   if (/\.(csv|jsonl?)$/.test(f) && /(^|[,:\[\s])-?(NaN|Infinity)([,\]\s}]|$)/m.test(t)) fail(`${rel(f)}: NaN/Infinity value`);
   if (f.endsWith('.html') && />\s*-?(NaN|Infinity)\s*</.test(t)) fail(`${rel(f)}: NaN/Infinity rendered as a value`);
+}
+
+// 5b. Owner-specific sensitive terms. The list lives OUTSIDE the repository (it would itself reveal private
+// details), so this check runs only where that file exists — normally the owner's machine. CI reports "skipped".
+const termsFile = process.env['HAR_PRIVATE_TERMS_FILE'] ?? path.resolve('..', 'har-private', 'sensitive-terms.txt');
+if (fs.existsSync(termsFile)) {
+  const terms = fs
+    .readFileSync(termsFile, 'utf8')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith('#'))
+    .map((l) => l.toLowerCase());
+  let tracked: string[] = [];
+  try {
+    tracked = execFileSync('git', ['ls-files'], { encoding: 'utf8' })
+      .split('\n')
+      .filter((f) => f && f !== 'package-lock.json' && fs.existsSync(f) && /\.(astro|ts|tsx|md|mdx|json|jsonl|css|yml|txt|py|svg|mjs|js)$/.test(f));
+  } catch {
+    /* not a git checkout */
+  }
+  const scan = [...textual, ...tracked.map((f) => path.resolve(f))];
+  let hits = 0;
+  for (const f of scan) {
+    const t = fs.readFileSync(f, 'utf8').toLowerCase();
+    for (const term of terms) {
+      if (t.includes(term)) {
+        hits++;
+        fail(`private term found in ${path.relative(process.cwd(), f)} (term #${terms.indexOf(term) + 1} of the local list)`);
+      }
+    }
+  }
+  notes.push(`private-term scan: ${terms.length} local terms × ${scan.length} files (dist + tracked), ${hits} hit(s)`);
+} else {
+  notes.push('private-term scan: skipped (no local list; see docs/CONTENT_GUIDE.md)');
 }
 
 // 6. Size and JS budgets (gzip, all JS reachable from the page).

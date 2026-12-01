@@ -1,0 +1,95 @@
+---
+import { loadKnowledge } from '../../lib/knowledge/validate';
+import { recordCounts } from '../../lib/knowledge/profile';
+import { SITE } from '../../config/site';
+import { withBase } from '../../lib/paths';
+const kb = loadKnowledge();
+const p = kb.profile;
+const c = recordCounts(kb);
+const nodes = [
+  { id: 'claims', x: 70, y: 70, ko: '질문·주장', n: c.claims, href: 'knowledge/claims.jsonl' },
+  { id: 'evidence', x: 270, y: 70, ko: '근거', n: c.evidence, href: 'knowledge/evidence.json' },
+  { id: 'sources', x: 470, y: 70, ko: '출처', n: c.sources, href: 'knowledge/sources.json' },
+  { id: 'decisions', x: 70, y: 210, ko: '결정', n: c.decisions, href: 'knowledge/decisions.jsonl' },
+  { id: 'actions', x: 270, y: 210, ko: '실행', n: c.actions, href: 'knowledge/actions.jsonl' },
+  { id: 'outcomes', x: 470, y: 210, ko: '결과', n: c.outcomes, href: 'knowledge/outcomes.jsonl' },
+];
+---
+
+<section class="section ab-ambition" aria-labelledby="ambition-title">
+  <div class="container narrow">
+    <span class="eyebrow">My ambition</span>
+    <h2 id="ambition-title">무엇을 남기고 싶은가</h2>
+    {p.ambition.map((x, i) => (
+      <p class:list={['amb', { first: i === 0 }]}>{x.ko}</p>
+    ))}
+  </div>
+</section>
+
+<section class="section ab-publish" aria-labelledby="publish-title">
+  <div class="container publish-grid">
+    <div>
+      <span class="eyebrow">Why I publish</span>
+      <h2 id="publish-title">공개의 이유</h2>
+      {p.why_publish.map((x) => (
+        <p>{x.ko}</p>
+      ))}
+    </div>
+    <figure class="records-fig">
+      <svg viewBox="0 0 540 318" role="group" aria-labelledby="rec-t rec-d">
+        <title id="rec-t">기록의 연결</title>
+        <desc id="rec-d">
+          질문·주장 {c.claims}, 근거 {c.evidence}, 출처 {c.sources}가 이어지고, 결정 {c.decisions}, 실행 {c.actions}, 결과 {c.outcomes}가 이어집니다. 정정 기록{' '}
+          {c.corrections}.
+        </desc>
+        <defs>
+          <marker id="rec-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0 0L10 5L0 10z" fill="var(--axis)"></path>
+          </marker>
+        </defs>
+        <line x1="128" y1="70" x2="208" y2="70" class="rec-edge" marker-end="url(#rec-arrow)"></line>
+        <line x1="328" y1="70" x2="408" y2="70" class="rec-edge" marker-end="url(#rec-arrow)"></line>
+        <line x1="128" y1="210" x2="208" y2="210" class="rec-edge" marker-end="url(#rec-arrow)"></line>
+        <line x1="328" y1="210" x2="408" y2="210" class="rec-edge" marker-end="url(#rec-arrow)"></line>
+        <path d="M470 240 C 470 278, 70 278, 70 244" class="rec-edge dashed" marker-end="url(#rec-arrow)"></path>
+        <text x="270" y="306" text-anchor="middle" class="rec-note">
+          정정 {c.corrections} · 결과가 다음 질문으로
+        </text>
+        <text x="270" y="140" text-anchor="middle" class="rec-note">
+          문서 · 코드 · 데이터 · 사건 {c.events}
+        </text>
+        {nodes.map((n) => (
+          <a href={withBase(n.href)}>
+            <rect x={n.x - 58} y={n.y - 30} width="116" height="60" rx="12" class:list={['rec-node', { zero: n.n === 0 }]} />
+            <text x={n.x} y={n.y - 4} text-anchor="middle" class="rec-n">
+              {n.n}
+            </text>
+            <text x={n.x} y={n.y + 18} text-anchor="middle" class="rec-l">
+              {n.ko}
+            </text>
+          </a>
+        ))}
+      </svg>
+      <figcaption class="small muted">이 아카이브의 실제 레코드 수 (빌드 시 계산). 각 상자는 해당 기계용 파일로 연결됩니다.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section ab-collab" aria-labelledby="collab-title">
+  <div class="container narrow">
+    <span class="eyebrow">Collaboration</span>
+    <h2 id="collab-title">연결</h2>
+    <p class="lede">{p.collaboration.ko}</p>
+    <p class="collab-cta">
+      <a class="btn btn-primary" href={withBase('research/')}>
+        연구 아카이브
+      </a>
+      <a class="btn" href={SITE.repository.issuesUrl}>
+        오류·수정 제보 (GitHub Issues)
+      </a>
+      <a class="btn" href={SITE.repository.url}>
+        GitHub 저장소
+      </a>
+    </p>
+  </div>
+</section>

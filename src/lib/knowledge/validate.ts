@@ -14,6 +14,7 @@ import {
   FORBIDDEN_KEYS,
   KIND_RULES,
   Outcome,
+  Profile,
   Relation,
   Source,
   TopicFrontmatter,
@@ -39,6 +40,7 @@ export interface KnowledgeBundle {
   outcomes: z.infer<typeof Outcome>[];
   relations: z.infer<typeof Relation>[];
   authors: z.infer<typeof Author>[];
+  profile: z.infer<typeof Profile>;
 }
 
 function parseAll<S extends z.ZodType>(schema: S, items: unknown[], label: string, issues: Issue[]): z.infer<S>[] {
@@ -230,6 +232,49 @@ export function validateRaw(raw: RawBundle, today = new Date().toISOString().sli
     }
   }
 
+  // Public profile (About page): self-descriptions linked only to works that exist.
+  const profileParsed = Profile.safeParse(raw.profile);
+  if (!profileParsed.success) {
+    profileParsed.error.issues.forEach((iss) => add('schema', `profile ${iss.path.join('.')}`, iss.message));
+  }
+  const profile = profileParsed.success ? profileParsed.data : null;
+  if (profile) {
+    const statusOf = new Map(topicsFm.map((t) => [t.fm.id, t.fm.status]));
+    const workIds = new Set(profile.works.map((w) => w.id));
+    duplicates(profile.works.map((w) => w.id)).forEach((d) => add('duplicate-id', 'profile works', `duplicate work ${d}`));
+    duplicates(profile.principles.map((x) => x.id)).forEach((d) => add('duplicate-id', 'profile principles', `duplicate ${d}`));
+    duplicates(profile.domains.map((x) => x.id)).forEach((d) => add('duplicate-id', 'profile domains', `duplicate ${d}`));
+    for (const w of profile.works) {
+      if (w.topic_id === null) continue;
+      const st = statusOf.get(w.topic_id);
+      if (!st) add('dangling-ref', `profile work ${w.id}`, `unknown topic ${w.topic_id}`);
+      else if (w.relationship === 'planned' && st !== 'planned') add('profile-status', `profile work ${w.id}`, `topic ${w.topic_id} is ${st}, not planned`);
+      else if (w.relationship !== 'planned' && st === 'planned')
+        add('profile-status', `profile work ${w.id}`, `a planned topic cannot be listed as ${w.relationship}`);
+    }
+    const refs = [
+      ...profile.principles.flatMap((x) => x.work_refs.map((r) => [x.id, r.work_id] as const)),
+      ...profile.domains.flatMap((x) => x.work_refs.map((r) => [x.id, r.work_id] as const)),
+    ];
+    for (const [from, to] of refs) if (!workIds.has(to)) add('dangling-ref', `profile ${from}`, `unknown work ${to}`);
+    const domainIds = new Set(profile.domains.map((d) => d.id));
+    for (const c of profile.hero.concepts)
+      for (const d of c.domain_ids) if (!domainIds.has(d)) add('dangling-ref', `profile concept ${c.id}`, `unknown domain ${d}`);
+    for (const d of profile.domains) {
+      const authored = d.work_refs.some((r) => profile.works.find((w) => w.id === r.work_id)?.relationship === 'authored');
+      if (d.kinds.includes('demonstrated') && !authored) add('profile-claim', `profile ${d.id}`, '"demonstrated" needs at least one work the owner authored');
+    }
+    const all = [...profile.principles, ...profile.values.items, ...profile.domains];
+    for (const x of all) {
+      if (x.assertion_type === 'publicly_verified')
+        add('profile-claim', `profile ${x.id}`, 'publicly_verified needs a public source and check date (not supported yet)');
+    }
+    if (profile.disclosure.name === 'not-published' && profile.display_name !== null)
+      add('profile-privacy', 'profile', 'display_name must be null while the name is not published');
+    if (profile.review_status === 'owner-approved' && !profile.last_reviewed) add('profile-review', 'profile', 'owner-approved profile needs last_reviewed');
+    if (profile.last_reviewed) checkDate('profile last_reviewed', profile.last_reviewed);
+  }
+
   const topics: TopicRecord[] = topicsFm
     .map(({ fm }) => {
       const related = new Set<string>();
@@ -260,7 +305,20 @@ export function validateRaw(raw: RawBundle, today = new Date().toISOString().sli
   topicsFm.forEach((t) => (bodies[t.fm.id] = { file: t.file, body: t.body }));
 
   return {
-    bundle: { topics, bodies, claims, evidence, sources, events, decisions, actions, outcomes, relations, authors },
+    bundle: {
+      topics,
+      bodies,
+      claims,
+      evidence,
+      sources,
+      events,
+      decisions,
+      actions,
+      outcomes,
+      relations,
+      authors,
+      profile: profile as z.infer<typeof Profile>,
+    },
     issues,
   };
 }

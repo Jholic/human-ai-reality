@@ -1,6 +1,8 @@
 ---
 import { SITE } from '../config/site';
 import { withBase } from '../lib/paths';
+import { loadKnowledge } from '../lib/knowledge/validate';
+const independence = loadKnowledge().profile.independence;
 ---
 
 <footer class="site-footer">
@@ -12,6 +14,7 @@ import { withBase } from '../lib/paths';
       <p class="muted small" lang="en">
         {SITE.slogan.en}
       </p>
+      <p class="muted small">{independence.ko}</p>
       <p class="muted small">
         콘텐츠 버전 <span class="num">{SITE.contentVersion}</span> · 스키마 <span class="num">{SITE.schemaVersion}</span> · 추적·쿠키 없음 (표시 설정만
         브라우저에 저장)
@@ -21,6 +24,9 @@ import { withBase } from '../lib/paths';
       <div>
         <h2 class="foot-h">Project</h2>
         <ul>
+          <li>
+            <a href={withBase('about/')}>About · 소개</a>
+          </li>
           <li>
             <a href={SITE.repository.url}>GitHub repository</a>
           </li>

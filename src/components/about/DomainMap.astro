@@ -1,0 +1,77 @@
+---
+import { loadKnowledge } from '../../lib/knowledge/validate';
+import { KIND_LABEL, RELATIONSHIP_LABEL, workStatus } from '../../lib/knowledge/profile';
+import { resolveHref } from '../../lib/paths';
+import { statusBadgeClass } from '../../lib/labels';
+
+const kb = loadKnowledge();
+const p = kb.profile;
+const short = (id: string) => id.replace('har:domain:', '');
+const tagsFor = (workId: string) =>
+  p.domains
+    .filter((d) => d.work_refs.some((r) => r.work_id === workId))
+    .map((d) => short(d.id))
+    .join(' ');
+const notesFor = (workId: string) =>
+  p.domains.flatMap((d) => d.work_refs.filter((r) => r.work_id === workId && r.note).map((r) => ({ d: d.label_en, n: r.note!.ko })));
+const linked = p.works.filter((w) => tagsFor(w.id));
+---
+
+<section class="section ab-domains" id="domains" aria-labelledby="domains-title">
+  <div class="container">
+    <div class="readable">
+      <span class="eyebrow">What I work with</span>
+      <h2 id="domains-title">경험과 관심의 교차점</h2>
+      <p class="lede">분야를 고르면 실제로 연결된 공개 작업물만 남습니다. 각 연결에는 관계(직접 작성 / 설계·지휘 / 계획)와 공개 상태가 함께 표시됩니다.</p>
+    </div>
+    <div class="domain-grid" data-filter-group="works" role="group" aria-label="분야 필터 · Domain filter">
+      <button type="button" class="domain all" data-filter="" aria-pressed="true">
+        <span class="d-label">전체 보기</span>
+        <span class="d-count small muted">작업물 {linked.length}개</span>
+      </button>
+      {p.domains.map((d) => {
+        const statuses = d.work_refs.map((r) => p.works.find((w) => w.id === r.work_id)!).map((w) => w.relationship);
+        const live = statuses.filter((s) => s !== 'planned').length;
+        return (
+          <button type="button" class="domain" data-filter={short(d.id)} aria-pressed="false">
+            <span class="d-label" lang="en">
+              {d.label_en}
+            </span>
+            <span class="d-text">{d.text.ko}</span>
+            <span class="d-kinds">
+              {d.kinds.map((k) => (
+                <span class={`kind kind-${k}`}>{KIND_LABEL[k]?.ko}</span>
+              ))}
+            </span>
+            <span class="d-count small muted">{live > 0 ? `공개 작업물 ${live} · 계획 ${statuses.length - live}` : '탐구 중 · 공개 작업물 준비 중'}</span>
+          </button>
+        );
+      })}
+    </div>
+    <p class="sr-only" aria-live="polite" data-filter-live="works"></p>
+    <ul class="work-list">
+      {linked.map((w) => (
+        <li class={`work rel-${w.relationship}`} data-tags={tagsFor(w.id)} data-for="works">
+          <div class="w-head">
+            <a href={resolveHref(w.href)}>{w.title.ko}</a>
+            <span class={statusBadgeClass(workStatus(w, kb))}>{workStatus(w, kb)}</span>
+            <span class="rel">{RELATIONSHIP_LABEL[w.relationship].ko}</span>
+          </div>
+          <p class="small muted">{w.contribution.ko}</p>
+          {notesFor(w.id).length > 0 && (
+            <ul class="w-notes small">
+              {notesFor(w.id).map((n) => (
+                <li>
+                  <span lang="en">{n.d}</span>: {n.n}
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+    <p class="callout small readable">
+      {p.domains_note.ko} 현재 공개된 작업물(연구 01과 이 아카이브)은 소유자가 설계·지휘하고 AI 개발 에이전트가 구현한 것입니다.
+    </p>
+  </div>
+</section>

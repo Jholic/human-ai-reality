@@ -1,0 +1,82 @@
+---
+import { loadKnowledge } from '../../lib/knowledge/validate';
+import { withBase } from '../../lib/paths';
+const p = loadKnowledge().profile;
+---
+
+<section class="section ab-prov" aria-labelledby="prov-title">
+  <div class="container prov-grid">
+    <div>
+      <span class="eyebrow">For AI · provenance</span>
+      <h2 id="prov-title">AI가 읽는 같은 프로필</h2>
+      <p>
+        이 페이지와 아래 파일은 같은 원본(<code>src/data/profile.json</code>)에서 만들어집니다. 모든 문장은 본인의 자기 서술이며, 검증된 자격이나 성과를 뜻하지
+        않습니다. 작업물 연결에는 관계와 공개 상태를 함께 적습니다.
+      </p>
+      <p class="prov-links">
+        <a class="btn btn-sm" href={withBase('knowledge/profile.md')}>
+          profile.md
+        </a>
+        <a class="btn btn-sm" href={withBase('knowledge/profile.json')}>
+          profile.json
+        </a>
+        <a class="btn btn-sm" href={withBase('knowledge/schema/profile.schema.json')}>
+          schema
+        </a>
+        <a class="btn btn-sm" href={withBase('for-ai/')}>
+          For AI
+        </a>
+      </p>
+      <table class="data prov-table">
+        <caption>공개 범위와 버전</caption>
+        <tbody>
+          <tr>
+            <th scope="row">문장의 종류</th>
+            <td>
+              <code>self_described</code> — 본인의 서술
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">이름</th>
+            <td>{p.disclosure.name === 'not-published' ? '공개하지 않음' : p.display_name}</td>
+          </tr>
+          <tr>
+            <th scope="row">직장·소속·학위 세부</th>
+            <td>공개하지 않음</td>
+          </tr>
+          <tr>
+            <th scope="row">사진</th>
+            <td>없음</td>
+          </tr>
+          <tr>
+            <th scope="row">연락</th>
+            <td>GitHub Issues (공개 작업물에 대한 제보)</td>
+          </tr>
+          <tr>
+            <th scope="row">버전</th>
+            <td class="num">
+              {p.revision}
+              {p.last_reviewed ? ` · 본인 검토 ${p.last_reviewed}` : ''}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prov-en">
+      <span class="eyebrow">English profile</span>
+      {p.english_profile.map((x) => (
+        <p lang="en">{x}</p>
+      ))}
+      <p class="independence">
+        {p.independence.ko}
+        <span lang="en" class="small muted">
+          {p.independence.en}
+        </span>
+      </p>
+      <p class="small muted">
+        이 사이트의 코드, 시각화, 본문 초안은 소유자의 명세와 지시에 따라 AI 개발 에이전트가 작성했고, 공개 여부와 내용은 소유자가 결정합니다. AI는 저자로
+        표시하지 않습니다.
+      </p>
+    </div>
+  </div>
+</section>

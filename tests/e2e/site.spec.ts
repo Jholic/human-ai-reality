@@ -238,7 +238,7 @@ for (const theme of ['dark', 'light'] as const) {
 }
 
 test.describe('mobile @mobile', () => {
-  for (const p of ['./', 'research/', R01, 'timeline/', 'for-ai/', 'method/']) {
+  for (const p of ['./', 'research/', R01, 'timeline/', 'for-ai/', 'method/', 'about/']) {
     test(`no horizontal overflow at 360px: ${p} @mobile`, async ({ browser }) => {
       const ctx = await browser.newContext({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true });
       const page = await ctx.newPage();
@@ -259,7 +259,7 @@ test.describe('mobile @mobile', () => {
     await page.keyboard.press('Escape');
     await expect(btn).toHaveAttribute('aria-expanded', 'false');
   });
-  for (const p of ['./', R01, 'for-ai/']) {
+  for (const p of ['./', R01, 'for-ai/', 'about/']) {
     test(`axe on mobile: ${p} @mobile`, async ({ page }) => {
       await page.goto(p);
       await page.waitForTimeout(300);
@@ -271,5 +271,66 @@ test.describe('mobile @mobile', () => {
     await page.goto(R01);
     await setNumber(page, '[data-lab="learning"]', /입력 산포 s_new 직접 입력/, '0.5');
     await expect(page.getByTestId('info-ratio')).toHaveText('0.25');
+  });
+});
+
+test.describe('about page', () => {
+  test('constellation, principles, values, loop and domain filter work by mouse and keyboard', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.goto('about/');
+    await expect(page.locator('h1')).toContainText('I explore possibilities');
+    await expect(page.locator('#concept-science')).toBeVisible();
+    await page.locator('.concept[data-select="systems"]').click();
+    await expect(page.locator('#concept-systems')).toBeVisible();
+    await expect(page.locator('#concept-science')).toBeHidden();
+    await page.locator('.concept[data-select="systems"]').press('ArrowRight');
+    await expect(page.locator('#concept-intelligence')).toBeVisible();
+    await expect(page.locator('#concept-creation')).toContainText('계획 — 결과 없음');
+
+    await page.locator('.pnode[data-select="P03"]').click();
+    await expect(page.locator('#p03')).toBeVisible();
+    await expect(page.locator('#p01')).toBeHidden();
+    await expect(page.locator('#p03')).toContainText('가상 예시');
+    await page.locator('[data-expand="principle"]').click();
+    await expect(page.locator('.principle:visible')).toHaveCount(6);
+
+    const card = page.locator('.value-card').first();
+    await card.locator('[data-flip]').click();
+    await expect(card).toHaveClass(/is-flipped/);
+
+    await page.locator('.lnode[data-select="reality"]').click();
+    await expect(page.locator('#step-reality')).toContainText('아직 실제 기록 없음');
+    await page.locator('.lnode[data-select="decision"]').click();
+    await expect(page.locator('#step-decision a')).toHaveText('DEC-0001');
+
+    await page.locator('.domain[data-filter="economics-value"]').click();
+    await expect(page.locator('.work:visible')).toHaveCount(5);
+    await expect(page.locator('.work:visible .rel').first()).toContainText('계획');
+    await page.locator('.domain[data-filter=""]').click();
+    await expect(page.locator('.work:visible')).toHaveCount(11);
+    expect(errors).toEqual([]);
+  });
+
+  test('profile files are served and keep the name unpublished', async ({ request }) => {
+    const md = await request.get('knowledge/profile.md');
+    expect(md.status()).toBe(200);
+    expect(await md.text()).toContain('Self-described profile');
+    const j = await (await request.get('knowledge/profile.json')).json();
+    expect(j.display_name).toBeUndefined();
+    expect(j.disclosure.employer).toBe('not-published');
+    expect((await (await request.get('knowledge/index.json')).json()).profile.markdown).toBe('knowledge/profile.md');
+  });
+});
+
+test.describe('about without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('every panel and both value meanings are readable', async ({ page }) => {
+    await page.goto('about/');
+    await expect(page.locator('.concept-panel')).toHaveCount(5);
+    for (const id of ['science', 'systems', 'intelligence', 'creation', 'reality']) await expect(page.locator(`#concept-${id}`)).toBeVisible();
+    for (const id of ['p01', 'p02', 'p03', 'p04', 'p05', 'p06']) await expect(page.locator(`#${id}`)).toBeVisible();
+    await expect(page.locator('.vc-now').first()).toBeVisible();
+    await expect(page.locator('.vc-then').first()).toBeVisible();
+    await expect(page.locator('.work')).toHaveCount(11);
   });
 });
