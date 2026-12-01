@@ -3,7 +3,7 @@
 All notable changes to content and code. Corrections to published claims are also recorded as
 `correction` events in `src/data/events.jsonl` (append-only).
 
-## [0.2.0] — unreleased (awaiting owner approval)
+## [0.2.0] — 2026-12-01
 
 ### Added
 - About page "The human behind HAR": concept constellation, scroll-assembled "Who I am", interactive map of six thinking
@@ -13,6 +13,11 @@ All notable changes to content and code. Corrections to published claims are als
 - `src/data/profile.json` (validated) → `/knowledge/profile.md`, `/knowledge/profile.json`, profile JSON Schema, graph nodes
   and edges, manifest and `llms.txt` entries. Home "human behind" card; About link and independence statement in the footer.
 - Local-only sensitive-term scan in `verify:dist`.
+- Owner approval recorded as DEC-0002 / ACT-0002 and events EVT-0014–0016.
+
+### Changed
+- Research 01 wording generalized (content version 0.1.1; HAR-01-C008 v1.1.0). Model, data, numbers and conclusions unchanged.
+- Content version 0.2.0.
 
 ## [0.1.0] — 2026-12-01
 

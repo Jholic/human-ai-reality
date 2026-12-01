@@ -301,7 +301,8 @@ test.describe('about page', () => {
     await page.locator('.lnode[data-select="reality"]').click();
     await expect(page.locator('#step-reality')).toContainText('아직 실제 기록 없음');
     await page.locator('.lnode[data-select="decision"]').click();
-    await expect(page.locator('#step-decision a')).toHaveText('DEC-0001');
+    await expect(page.locator('#step-decision a').first()).toHaveText('DEC-0001');
+    await expect(page.locator('#step-learning')).toContainText('EVT-0015');
 
     await page.locator('.domain[data-filter="economics-value"]').click();
     await expect(page.locator('.work:visible')).toHaveCount(5);

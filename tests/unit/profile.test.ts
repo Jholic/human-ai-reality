@@ -50,7 +50,12 @@ describe('profile validation', () => {
     ).toContain('dangling-ref');
   });
   it('requires a review date once owner-approved', () => {
-    expect(codes((r) => (prof(r)['review_status'] = 'owner-approved'))).toContain('profile-review');
+    expect(
+      codes((r) => {
+        prof(r)['review_status'] = 'owner-approved';
+        prof(r)['last_reviewed'] = null;
+      }),
+    ).toContain('profile-review');
   });
 });
 

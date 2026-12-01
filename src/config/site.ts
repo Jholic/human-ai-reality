@@ -15,7 +15,7 @@ export const SITE = {
     ko: '한 사람의 질문, AI와의 논쟁, 실제 행동과 결과, 실패를 출처와 함께 기록하는 공개 연구 아카이브. 사람에게는 인터랙티브 전시로, AI에게는 검증 가능한 구조화 데이터로 같은 지식을 제공합니다.',
     en: 'An open research archive recording one person’s questions, arguments with AI, actual actions, outcomes and failures with sources — an interactive exhibition for people and verifiable structured data for machines, from one source.',
   },
-  contentVersion: '0.1.0',
+  contentVersion: '0.2.0',
   schemaVersion: '1.0.0',
   launchDate: '2026-12-01',
   defaultAuthor: 'project-editor',

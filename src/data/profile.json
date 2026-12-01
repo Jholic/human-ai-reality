@@ -4,8 +4,8 @@
   "type": "PersonProfile",
   "display_name": null,
   "revision": "1.0.0",
-  "review_status": "candidate",
-  "last_reviewed": null,
+  "review_status": "owner-approved",
+  "last_reviewed": "2026-12-01",
   "disclosure": {
     "name": "not-published",
     "employer": "not-published",

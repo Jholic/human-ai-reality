@@ -5,9 +5,9 @@ No AI model was run; no token counts are claimed. See docs/AI_EVALUATION.md for 
 
 | surface | files | bytes (UTF-8) | characters | questions fully answerable | facts present |
 |---|---|---|---|---|---|
-| A · static HTML text | 3 | 62,564 | 43,549 | 8/8 | 19/19 |
-| B · Markdown | 2 | 22,128 | 21,989 | 8/8 | 19/19 |
-| C · index + JSON + claims | 3 | 73,317 | 68,998 | 8/8 | 19/19 |
+| A · static HTML text | 3 | 63,083 | 43,912 | 8/8 | 19/19 |
+| B · Markdown | 2 | 22,132 | 21,993 | 8/8 | 19/19 |
+| C · index + JSON + claims | 3 | 73,361 | 69,026 | 8/8 | 19/19 |
 
 ## Missing facts
 - **A · static HTML text**: none

@@ -206,7 +206,7 @@ export default function TransferLab() {
         >
           Download δ sweep CSV
         </button>
-        <span className="small muted">C는 일반적인 전이학습 보장이나 실제 산업 Action 최적화가 아닙니다. 가중치에는 참 σ(oracle)를 사용합니다.</span>
+        <span className="small muted">C는 일반적인 전이학습 보장이나 실제 산업 의사결정의 최적화가 아닙니다. 가중치에는 참 σ(oracle)를 사용합니다.</span>
       </div>
     </div>
   );
