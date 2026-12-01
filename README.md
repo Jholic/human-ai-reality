@@ -9,6 +9,12 @@ AI에게는 검증 가능한 구조화 데이터로 **같은 원본**에서 만�
 - Research 01 (interactive): https://jholic.github.io/human-ai-reality/research/01-learning-paradox/
 - For machines: [`llms.txt`](https://jholic.github.io/human-ai-reality/llms.txt) · [`knowledge/index.json`](https://jholic.github.io/human-ai-reality/knowledge/index.json)
 
+## Status
+
+Deployed and verified on 2026-12-01: CI and Pages deploy succeeded, 25/25 live HTTP checks, 44/44 Playwright tests
+against the live site, Lighthouse mobile (median of 3) 100/100/100/100 on the home page and on research 01.
+Details and exact numbers: [reports/verification-2026-12-01.md](reports/verification-2026-12-01.md).
+
 ## What is in v0.1.0
 
 | Area | Content |
@@ -36,6 +42,7 @@ npm run verify:dist    # links, anchors, hashes, JSON strictness, sitemap/RSS/ll
 npm run test:e2e       # Playwright (desktop + mobile, axe) against dist served under the base path
 npm run reproduce:01   # regenerate experiment files and compare SHA-256 with dist (add -- --remote for the live site)
 npm run eval:surfaces  # deterministic answerability check of HTML / Markdown / JSON surfaces
+npm run smoke:live     # HTTP status and Content-Type checks of the deployed site
 npm run preview
 ```
 

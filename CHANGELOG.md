@@ -16,3 +16,8 @@ First public release.
 - Synthetic data and reproduction: `npm run reproduce:01`, independent Python re-implementation (`scripts/reproduce_01.py`).
 - Validation: Zod schemas, reference/kind/status/privacy checks, unit tests, Playwright E2E with axe, `verify:dist`.
 - Licenses: MIT (code), CC BY 4.0 (original text and synthetic data).
+- Live smoke test (`npm run smoke:live`) and a verification record in `reports/`.
+
+### Fixed (before tagging)
+- Heading order on research pages (h2 → h3) and the research list.
+- `reproduce:01` now distinguishes byte-identical files from values equal within the documented 1e-12 tolerance.
