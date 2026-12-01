@@ -105,7 +105,7 @@ export default function TransferLab() {
             >
               <header>
                 <span className={`key key-${SERIES[id].series} key-${SERIES[id].shape}`} aria-hidden="true" />
-                <h4>{METHOD_LABELS[id].ko}</h4>
+                <h3>{METHOD_LABELS[id].ko}</h3>
               </header>
               <p className="flow-data small muted">입력: {SERIES[id].data}</p>
               <dl>

@@ -6,7 +6,7 @@ npm ci
 npm run reproduce:01            # regenerate experiment files into ./reproduction/ and compare SHA-256 with ./dist
 npm run reproduce:01 -- --remote   # compare with the files served by the live site instead
 python3 scripts/reproduce_01.py --seed 42   # independent re-implementation (stdlib only)
-npm run test                    # 58 unit tests incl. the Python cross-check
+npm run test                    # unit tests incl. the Python cross-check
 ```
 
 ## Random numbers
@@ -23,7 +23,14 @@ npm run test                    # 58 unit tests incl. the Python cross-check
 - Uniforms are bit-identical in every language (pure 32-bit integer arithmetic; first value for seed 42 is `0.6011037519201636`).
 - Normals use `log`, `cos` and `sqrt`, which are not required to be correctly rounded. Different JavaScript engines or
   languages may differ by a few ULPs. Cross-implementation tests use a relative tolerance of **1e-12**.
-- Within one JavaScript engine, identical seeds and settings give identical data and results (tested).
+- Within one JavaScript engine build on one platform, identical seeds and settings give identical data and results (tested).
+- **Observed across platforms (2026-12-01):** files generated on macOS arm64 (Node 24.22.3) and on the GitHub Actions
+  Linux x86-64 runner (Node 24) were compared with `npm run reproduce:01 -- --remote`. The raw synthetic dataset
+  (`default-data.csv`), `model.md`, `data-dictionary.json` and `reproduce_01.py` were byte-identical. The three files with
+  Monte Carlo aggregates (`default-results.json`, `transfer-results.json`, `transfer-sweep.csv`) differed only in the last
+  digit of some values: maximum relative difference 3.4 × 10⁻¹⁶. The likely cause is last-bit (ULP) differences of
+  `Math.log`/`Math.cos` for some inputs between engine builds; this was not investigated further. `reproduce:01` therefore
+  reports `match` (bytes) or `equal±tol` (every value within 1e-12 relative) and fails only on a real mismatch.
 - Identities of the model (information ratio = (s_new/s_old)², SE ratio = s_old/s_new under common random numbers) are
   tested at a relative tolerance of 1e-12.
 

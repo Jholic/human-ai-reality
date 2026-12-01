@@ -24,8 +24,9 @@ const p = d.params.learning;
         <span class="eyebrow">knowledge/experiments/01/</span>
         <h1>실험 01 파일과 재현 방법</h1>
         <p class="lede">
-          모든 파일은 합성 데이터 또는 그 계산 결과입니다. 실제 장비 측정값이 아닙니다. 아래 명령으로 같은 파일을 다시 만들고, 공개된 파일의 SHA-256과 비교할 수
-          있습니다.
+          모든 파일은 합성 데이터 또는 그 계산 결과입니다. 실제 장비 측정값이 아닙니다. 아래 명령으로 같은 파일을 다시 만들고 공개된 파일과 비교할 수 있습니다.
+          원시 데이터는 플랫폼이 달라도 바이트 단위로 같았고, Monte Carlo 집계값은 플랫폼에 따라 마지막 자릿수(상대오차 최대 3.4×10⁻¹⁶)가 다를 수 있어 1e-12
+          허용오차로 비교합니다.
         </p>
       </header>
       <div class="table-scroll">
@@ -65,7 +66,7 @@ const p = d.params.learning;
       <pre tabindex="0"><code>git clone {SITE.repository.url}.git
 cd {SITE.repository.name}
 npm ci
-npm run reproduce:01      # writes ./reproduction/ and compares SHA-256 with the published files
+npm run reproduce:01      # writes ./reproduction/; SHA-256 first, then values within 1e-12 if bytes differ
 npm run test              # numerical tests, including the independent Python cross-check
 python3 scripts/reproduce_01.py --seed {p.seed}</code></pre>
       <h2>기본 파라미터 Defaults</h2>

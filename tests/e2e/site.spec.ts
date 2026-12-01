@@ -229,7 +229,7 @@ for (const theme of ['dark', 'light'] as const) {
         }, theme);
         await page.goto(p);
         await page.waitForTimeout(300);
-        const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+        const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
         const summary = r.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.length} — ${v.nodes[0]?.target.join(' ')}`);
         expect(summary).toEqual([]);
       });
@@ -263,7 +263,7 @@ test.describe('mobile @mobile', () => {
     test(`axe on mobile: ${p} @mobile`, async ({ page }) => {
       await page.goto(p);
       await page.waitForTimeout(300);
-      const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+      const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
       expect(r.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.length} — ${v.nodes[0]?.target.join(' ')}`)).toEqual([]);
     });
   }

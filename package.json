@@ -19,7 +19,8 @@
     "reproduce:01": "tsx scripts/reproduce-01.ts",
     "verify:dist": "tsx scripts/verify-dist.ts",
     "eval:surfaces": "tsx scripts/ai-surface-report.ts",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "smoke:live": "tsx scripts/smoke-live.ts"
   },
   "dependencies": {
     "@astrojs/mdx": "8.1.6",

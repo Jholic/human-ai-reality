@@ -274,6 +274,7 @@ Result: information ratio ${sig(k.information_ratio, 6)}, oracle SE ratio ${sig(
 - Slope Monte Carlo: replication r uses deriveSeed(seed, 100000 + r).
 - Transfer single run: old deriveSeed(seed, 1), new deriveSeed(seed, 2). Transfer Monte Carlo replication r: deriveSeed(seed, 200000 + 2r) and deriveSeed(seed, 200000 + 2r + 1).
 - Uniforms are bit-identical across languages; normals agree to about 1e-12 relative because log/cos/sqrt are not required to be correctly rounded.
+- Across platforms the raw dataset was byte-identical in our check; Monte Carlo aggregates differed by at most 3.4e-16 relative (last digit). reproduce:01 compares values with a 1e-12 relative tolerance when bytes differ.
 
 ## Transfer experiment (Scene 05)
 
@@ -305,7 +306,7 @@ Missing values: none are generated. A quantity that cannot be computed (for exam
 git clone ${SITE.repository.url}.git
 cd ${SITE.repository.name}
 npm ci
-npm run reproduce:01          # regenerates these files into ./reproduction/ and compares hashes with the published copies
+npm run reproduce:01          # regenerates these files into ./reproduction/; compares SHA-256, then values (1e-12) if bytes differ
 python3 scripts/reproduce_01.py --seed ${p.seed}   # independent check of the first draws and the fitted slopes
 \`\`\`
 

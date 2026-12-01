@@ -135,7 +135,7 @@ export default function CostLab() {
 
       <div className="routes">
         <article className="route panel panel-pad">
-          <h4>경로 A · 정상 운전 데이터만 기다리기</h4>
+          <h3>경로 A · 정상 운전 데이터만 기다리기</h3>
           <p className="route-n num">≈ {fmtInt(nReq)} 표본</p>
           <p className="small muted">
             s_new = {s}로 운전되는 데이터를 모아 구세대 n = {n}과 같은 기대 정보량을 얻는 데 필요한 양.
@@ -147,7 +147,7 @@ export default function CostLab() {
           )}
         </article>
         <article className="route panel panel-pad">
-          <h4>경로 B · 별도 여기(excitation) 실험</h4>
+          <h3>경로 B · 별도 여기(excitation) 실험</h3>
           <div className="ctl">
             <label htmlFor="sexp">실험 중 의도적으로 준 입력 산포 s_exp = {sExp.toFixed(2)}</label>
             <input

@@ -575,7 +575,8 @@ html[data-motion='on']:not([data-reading='on']) .machine .sig {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
-.route h4 {
+.route h3 {
+  font-size: 1.05rem;
   margin: 0 0 0.4rem;
 }
 .route-n {
@@ -617,7 +618,7 @@ html[data-motion='on']:not([data-reading='on']) .machine .sig {
   gap: 0.5rem;
   align-items: center;
 }
-.flow-card h4 {
+.flow-card h3 {
   margin: 0;
   font-size: 0.98rem;
 }
@@ -665,7 +666,8 @@ html[data-motion='on']:not([data-reading='on']) .machine .sig {
 .har-col.r {
   border-top-color: var(--reality);
 }
-.har-col h4 {
+.har-col h3 {
+  font-size: 1.05rem;
   margin: 0 0 0.5rem;
 }
 .har-col p:last-child {
@@ -681,7 +683,8 @@ html[data-motion='on']:not([data-reading='on']) .machine .sig {
 .know-grid > div {
   padding: 18px;
 }
-.know-grid h4 {
+.know-grid h3 {
+  font-size: 1.05rem;
   margin-top: 0;
 }
 .resource-links {
