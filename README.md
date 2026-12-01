@@ -14,6 +14,8 @@ AI에게는 검증 가능한 구조화 데이터로 **같은 원본**에서 만�
 Deployed and verified on 2026-12-01: CI and Pages deploy succeeded, 25/25 live HTTP checks, 44/44 Playwright tests
 against the live site, Lighthouse mobile (median of 3) 100/100/100/100 on the home page and on research 01.
 Details and exact numbers: [reports/verification-2026-12-01.md](reports/verification-2026-12-01.md).
+v0.2.0 adds the About page and a self-described author profile (`/about/`, `/knowledge/profile.md|json`), verified live:
+[reports/verification-2026-12-01-about.md](reports/verification-2026-12-01-about.md).
 
 ## What is in v0.1.0
 
